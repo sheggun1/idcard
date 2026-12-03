@@ -115,7 +115,7 @@ else if(t.dataset.ei!==undefined)S.extra[t.dataset.ei][t.dataset.ef]=t.value;
 else if(t.id=='pf'&&t.files[0])return rd(t.files[0],v=>{S.photo=v;render()});
 else if(t.id=='lf'&&t.files[0])return rd(t.files[0],v=>{S.logo=v;render()});
 else return;render()});
-document.addEventListener('click',e=>{const t=e.target;
+document.addEventListener('click',e=>{const t=e.target.closest('button')||e.target;
 if(t.dataset.tab){window.TAB=t.dataset.tab;$('ui').dataset.tab=t.dataset.tab;return}
 if(t.dataset.template){applyTemplate(t.dataset.template);buildUI();render();return}
 if(t.dataset.dl!==undefined)return dl();
