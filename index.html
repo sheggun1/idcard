@@ -56,6 +56,110 @@ button{padding:7px 10px;border:0;border-radius:6px;background:#1b4fbf;color:#fff
 .card.t-slate .pl{background:#52677f!important}
 .card.t-teal .hd{background:linear-gradient(135deg,#064e59,#0f7882)!important}
 .card.t-teal .ft,.card.t-teal .pl{background:#0f7882!important}
+
+/* Refined print-safe visual identities */
+.card{isolation:isolate;border-radius:1.4mm}
+.hd{overflow:hidden}
+.hd:before,.hd:after{content:"";position:absolute;pointer-events:none}
+.hd:before{inset:0 0 auto;height:1.1mm;background:var(--royal);opacity:.95}
+.hd:after{width:27mm;height:27mm;border:1px solid #ffffff25;border-radius:50%;right:-13mm;top:-13mm}
+.disc{position:relative;z-index:2;box-shadow:0 1mm 2mm #0002}
+.sn,.sub{position:relative;z-index:2}
+.bd{background:#fff}
+.ph{box-shadow:0 .6mm 1.5mm #10264b18}
+.nm{letter-spacing:.015em}
+.pl{box-shadow:0 .5mm 1mm #00000012}
+.ft{letter-spacing:.22em}
+.card.t-classic{border:.35mm solid #d7dfec;border-radius:1.5mm}
+.card.t-classic .hd{background:linear-gradient(145deg,#081735 0%,#0b1f4b 62%,#1b4fbf 100%)}
+.card.t-classic .hd:before{background:#d6b66e}
+.card.t-classic .bd:after{content:"";position:absolute;z-index:-1;width:34mm;height:34mm;border:1px solid #1b4fbf12;border-radius:50%;right:-16mm;bottom:2mm}
+.card.t-classic .ft{background:linear-gradient(90deg,#0b1f4b,#1b4fbf)}
+.card.t-executive{background:#fcfaf4;border:.6mm solid #b99755;border-radius:1.2mm}
+.card.t-executive .hd{background:linear-gradient(145deg,#101010,#292929)!important}
+.card.t-executive .hd:before{height:1.4mm;background:linear-gradient(90deg,#80602d,#e2c985,#80602d)}
+.card.t-executive .hd:after{border-color:#c8a96855;width:32mm;height:32mm;right:-16mm;top:-16mm}
+.card.t-executive .disc{border:1mm double #b99755;background:#f8f1df}
+.card.t-executive .bd{background:linear-gradient(180deg,#fffefa,#f8f3e8)}
+.card.t-executive .ph{background-color:#f5efdf;box-shadow:0 0 0 .5mm #e1d2ad}
+.card.t-executive .nm{font-family:Georgia,serif;letter-spacing:.035em}
+.card.t-executive .pl{background:#b99755!important;color:#171717!important;border-radius:0;letter-spacing:.18em}
+.card.t-executive .ft{height:5mm;line-height:5mm;letter-spacing:.25em;background:#171717!important;color:#e4ca8a!important;border-top:.4mm solid #b99755}
+.card.t-modern{border:.3mm solid #dbe3eb;border-radius:2mm}
+.card.t-modern .hd{background:#fff!important;color:#243b53;border-bottom:1.2mm solid #243b53}
+.card.t-modern .hd:before{height:1.2mm;background:#d97706}
+.card.t-modern .hd:after{display:none}
+.card.t-modern .disc{border:1mm solid #243b53;box-shadow:0 0 0 .8mm #e8edf2}
+.card.t-modern .sn{font-family:Arial,sans-serif;letter-spacing:.04em}
+.card.t-modern .sub{color:#60758a!important}
+.card.t-modern .bd{background:linear-gradient(180deg,#fff 0%,#f5f8fb 100%)}
+.card.t-modern .ph{border-radius:1.2mm!important;border:0;background-color:#e9eef4}
+.card.t-modern .nm{font-family:Arial,sans-serif;font-weight:800;letter-spacing:.02em}
+.card.t-modern .pl{border-radius:0 2mm 2mm 0;background:#d97706!important}
+.card.t-modern .ft{background:#243b53!important;letter-spacing:.3em}
+.card.t-corporate{border:.35mm solid #b9cee0;border-radius:1mm}
+.card.t-corporate .hd{background:linear-gradient(120deg,#102e4d 0%,#123a63 55%,#2d78b7 100%)!important}
+.card.t-corporate .hd:before{height:1.2mm;background:#f0a43a}
+.card.t-corporate .hd:after{width:36mm;height:36mm;right:-19mm;top:-19mm;border:2mm solid #ffffff12}
+.card.t-corporate .bd{background:linear-gradient(90deg,#f5f8fb 0 2mm,#fff 2mm)}
+.card.t-corporate .ph{border-radius:1mm!important;border:1mm solid #d5e3ef}
+.card.t-corporate .pl{border-radius:.5mm;background:#f0a43a!important;color:#172f49!important}
+.card.t-corporate .ft{background:#123a63!important;border-top:.6mm solid #f0a43a}
+.card.t-emerald{border:.45mm solid #b8cfc5;border-radius:2mm}
+.card.t-emerald .hd{background:linear-gradient(140deg,#0b2d29,#103b35 58%,#2d8a70)!important}
+.card.t-emerald .hd:before{height:1.3mm;background:#c9a96e}
+.card.t-emerald .hd:after{width:35mm;height:35mm;border:1.5mm solid #c9a96e22;right:-17mm;top:-17mm}
+.card.t-emerald .disc{border:1mm solid #c9a96e}
+.card.t-emerald .bd{background:linear-gradient(180deg,#fff,#f3f8f5)}
+.card.t-emerald .ph{border-radius:2mm!important;border:1mm solid #c9a96e}
+.card.t-emerald .pl{background:#2d8a70!important;border-radius:5mm}
+.card.t-emerald .ft{background:#103b35!important;border-top:.6mm solid #c9a96e}
+.card.t-burgundy{border:.4mm solid #d8c1c8;border-radius:1.5mm}
+.card.t-burgundy .hd{background:linear-gradient(145deg,#35101d,#4a1426 60%,#792b42)!important}
+.card.t-burgundy .hd:before{height:1.2mm;background:#d6b16c}
+.card.t-burgundy .hd:after{width:33mm;height:33mm;border:1mm solid #d6b16c44;right:-15mm;top:-16mm}
+.card.t-burgundy .disc{border:1mm solid #d6b16c}
+.card.t-burgundy .bd{background:linear-gradient(180deg,#fff,#fbf6f7)}
+.card.t-burgundy .ph{border-radius:1mm!important;border:1mm solid #9a435e}
+.card.t-burgundy .pl{background:#792b42!important;border-radius:0 2mm 0 2mm}
+.card.t-burgundy .ft{background:#4a1426!important;border-top:.5mm solid #d6b16c}
+.card.t-slate{border:.35mm solid #c4ced9;border-radius:2mm}
+.card.t-slate .hd{background:linear-gradient(135deg,#1d2937,#263445 65%,#52677f)!important}
+.card.t-slate .hd:before{height:1.2mm;background:#c28d45}
+.card.t-slate .hd:after{width:38mm;height:38mm;border:1.4mm solid #ffffff12;right:-20mm;top:-20mm}
+.card.t-slate .disc{border:1mm solid #c28d45}
+.card.t-slate .bd{background:linear-gradient(180deg,#fff,#f2f5f8)}
+.card.t-slate .ph{border-radius:1mm!important;border:1mm solid #718096}
+.card.t-slate .pl{background:#52677f!important;border-radius:1mm}
+.card.t-slate .ft{background:#263445!important;border-top:.5mm solid #c28d45}
+.card.t-teal{border:.4mm solid #b8d5d8;border-radius:2mm}
+.card.t-teal .hd{background:linear-gradient(140deg,#043b44,#064e59 55%,#0f7882)!important}
+.card.t-teal .hd:before{height:1.2mm;background:#d4a95f}
+.card.t-teal .hd:after{width:34mm;height:34mm;border:1.2mm solid #ffffff20;right:-16mm;top:-16mm}
+.card.t-teal .disc{border:1mm solid #d4a95f}
+.card.t-teal .bd{background:linear-gradient(180deg,#fff,#f0f8f8)}
+.card.t-teal .ph{border-radius:50%!important;border:1mm solid #0f7882}
+.card.t-teal .pl{background:#0f7882!important;border-radius:5mm}
+.card.t-teal .ft{background:#064e59!important;border-top:.5mm solid #d4a95f}
+.ui{box-shadow:4px 0 22px #10264b0b}
+.ui h1{font-size:20px;letter-spacing:-.025em;color:#0b1f4b}
+.ui h2{font-size:10px;letter-spacing:.14em;color:#60758a}
+.tabs button{padding:9px 12px;font-weight:700}
+button{transition:filter .15s ease,transform .15s ease}
+button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.template-option{min-height:54px;padding:9px 10px;border-radius:10px;text-shadow:0 1px 2px #0004;box-shadow:inset 0 0 0 1px #ffffff50,0 2px 6px #10264b12}
+.template-option.active{border-color:#f0a43a;outline:2px solid #0b1f4b;box-shadow:0 0 0 3px #f0a43a33}
+.template-option[style*="#fff"]{color:#243b53;text-shadow:none}
+input[type=text],textarea,select,input[type=number]{min-height:32px;border-color:#cbd5e1;background:#fbfcfe}
+input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset:1px;border-color:#1b4fbf}
+@media(max-width:760px){
+ body{height:auto;min-height:100vh;display:block}
+ .ui{width:100%;max-height:none;border-right:0;border-bottom:1px solid #d5dbe8}
+ .main{padding:18px 10px;gap:22px;overflow:visible}
+ .pv{zoom:1.7}
+ .template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:390px){.main{gap:14px}.pv{zoom:1.45}.ui{padding:12px}}
 </style></head><body>
 <div class="ui" id="ui"></div>
 <div class="main"><div><div class="cap">FRONT</div><div class="pv" id="fr"></div></div><div><div class="cap">BACK</div><div class="pv" id="bk"></div></div></div>
