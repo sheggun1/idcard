@@ -216,6 +216,17 @@ input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset
 .record-list{max-height:180px;overflow:auto}
 .record-row{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px;border-bottom:1px solid #e3e8f3;font-size:11px}
 .record-row button{font-size:10px;padding:4px 6px}
+/* Custom card fields: draggable, independently positioned content */
+.custom-field{position:absolute;z-index:8;left:8%;top:70%;width:84%;padding:.5mm .7mm;border:1px dashed transparent;border-radius:1mm;text-align:center;background:#ffffffd9;color:var(--tx);font:600 6pt/1.15 Arial,sans-serif;cursor:move;touch-action:none;user-select:none;white-space:normal;overflow-wrap:anywhere}
+.custom-field:active{border-color:#1b4fbf;background:#fff}
+.custom-field small{display:block;font-size:4.2pt;letter-spacing:.08em;color:#52677f;font-weight:700}
+.custom-field b{display:block;font-size:6pt}
+.ex{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px 0;border-bottom:1px solid #e3e8f3}
+.ex input,.ex select{width:100%;min-width:0;padding:5px;border:1px solid #c5cde0;border-radius:5px;font:inherit}
+.ex .wide{grid-column:1/3}
+.ex .remove{grid-column:1/3;justify-self:end}
+.drag-hint{font-size:11px;color:#52677f;background:#eef4ff;border-radius:6px;padding:7px;margin:6px 0}
+
 
 /* Additional layout families inspired by the supplied ID-card reference gallery.
    These are original compositions for staff identification, not copied templates. */
@@ -339,10 +350,16 @@ if(t=='r')return`<label>${l}<input type=range min=0 max=30 ${d} value="${v}"></l
 if(t=='s')return`<label>${l}<select ${d}>${o.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('')}</select></label>`;
 if(t=='a')return`<label>${l}<textarea ${d}>${esc(v)}</textarea></label>`;
 return`<label>${l}<input type=text ${d} value="${esc(v)}"></label>`}
-function exHTML(){return S.extra.map((e,i)=>`<div class=ex><input data-ei=${i} data-ef=l value="${esc(e.l)}" placeholder=Label><input data-ei=${i} data-ef=v value="${esc(e.v)}" placeholder=Value><button class=g data-rm=${i}>×</button></div>`).join('')}
+function exHTML(){return S.extra.map((e,i)=>`<div class=ex>
+<input data-ei=${i} data-ef=l value="${esc(e.l||'')}" placeholder="Section label">
+<input data-ei=${i} data-ef=v value="${esc(e.v||'')}" placeholder="Section value">
+<select data-ei=${i} data-ef=side><option value="front" ${(e.side||'front')==='front'?'selected':''}>Front</option><option value="back" ${e.side==='back'?'selected':''}>Back</option></select>
+<label>X position (%)<input type=number min=0 max=90 data-ei=${i} data-ef=x value="${Number.isFinite(+e.x)?e.x:8}"></label>
+<label>Y position (%)<input type=number min=0 max=95 data-ei=${i} data-ef=y value="${Number.isFinite(+e.y)?e.y:70}"></label>
+<button class="g remove" data-rm=${i}>Remove section</button></div>`).join('')}
 function buildUI(){$('ui').innerHTML='<h1>Staff ID Card Maker</h1><div class=tabs><button data-tab=c>Card</button><button data-tab=s>Settings</button></div>'+
 '<div class="sec c"><h2>Professional templates</h2><div class="template-grid">'+TEMPLATES.map(t=>'<button class="template-option '+(S.template===t.id?'active':'')+'" data-template="'+t.id+'" style="--swatch:'+t.swatch+'">'+t.name+'<small>Apply design</small></button>').join('')+'</div><p class=hint>Choose a starting design, then customise its colours and details below.</p></div>'+
-C.map(([h,t,a],i)=>`<div class="sec ${t}"><h2>${h}</h2>`+a.map(ctl).join('')+(i==0?'<div id=ex>'+exHTML()+'</div><button class=g id=add>+ Add field</button><label>Photo<input type=file accept="image/*" id=pf></label>':'')+(i==5?'<p id=sz class=hint></p><p class=hint>Height follows the card ratio. PNG/JPG = picture, PDF = print shop, SVG = editable vector for CorelDRAW / Illustrator (File > Import, then Save As .CDR). A .cdr file cannot be made by a web page.</p><button data-dl>Download</button>':'')+'</div>').join('')+
+C.map(([h,t,a],i)=>`<div class="sec ${t}"><h2>${h}</h2>`+a.map(ctl).join('')+(i==0?'<h2>Custom movable sections</h2><p class="drag-hint">Add any field (e.g. Phone Number, Email or Department). Drag its box directly on the card preview to position it. You can also set its front/back side and X/Y position below.</p><div id=ex>'+exHTML()+'</div><button class=g id=add>+ Add movable section</button><label>Photo<input type=file accept="image/*" id=pf></label>':'')+(i==5?'<p id=sz class=hint></p><p class=hint>Height follows the card ratio. PNG/JPG = picture, PDF = print shop, SVG = editable vector for CorelDRAW / Illustrator (File > Import, then Save As .CDR). A .cdr file cannot be made by a web page.</p><button data-dl>Download</button>':'')+'</div>').join('')+
 '<div class="sec c"><h2>Files</h2><label>Replace logo<input type=file accept="image/*" id=lf></label><h2>Download / print</h2><button data-dl>Download file</button><button data-p="">Print both</button><button data-p=pf>Print front</button><button data-p=pb>Print back</button><p class=hint>File type, size and resolution are in the Settings tab.</p></div><div class="sec s"><h2>Reset</h2><button class=g id=rs>Reset all settings</button></div>';$('ui').dataset.tab=window.TAB||'c';
 $('ui').insertAdjacentHTML('beforeend',`<div class="api-panel"><h2>Private staff records</h2>
 <label>Apps Script Web App URL</label><input id="apiUrl" type="text" placeholder="Paste your Apps Script /exec URL">
@@ -355,11 +372,11 @@ function card(front){const hd=S.hl?(front?28.5:25):(front?17:14),dd=front?15:12;
 const head=`<div class=hd style="height:${hd}mm">${S.hl?`<div class=disc style="width:${dd}mm;height:${dd}mm"><img src="${S.logo}"></div>`:''}<div class=sn>${esc(S.n1)}\n${esc(S.n2)}</div><div class=sub>${esc(S.loc)}${S.sm&&S.motto?'  |  '+esc(S.motto):''}</div></div>`;
 const wm=S.wm?`<img class=wm src="${S.logo}" style="top:${hd}mm;opacity:${S.wmo/100}">`:'';
 let b;
-if(front){const sq=S.shape=='circle',f=[S.issued&&['DATE ISSUED',S.issued],S.expired&&['DATE EXPIRED',S.expired],...S.extra.map(e=>[e.l,e.v])].filter(Boolean);
-const ex=Math.max(0,Math.ceil(f.length/2)-1)*4.5;
-b=`<div class=bd><div class=ph style="width:${sq?24-ex:22}mm;height:${sq?24-ex:27-ex}mm;border-radius:${sq?'50%':S.shape=='rounded'?'2mm':'0'};${S.photo?`background-image:url(${S.photo})`:''}">${S.photo?'':'PHOTO'}</div><div class=nm>${esc(S.name)}</div><div class=pl>${esc(S.des)}</div>${f.length?'<div class=fg>'+f.map(x=>`<div><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join('')+'</div>':''}</div>`}
+if(front){const sq=S.shape=='circle',f=[S.issued&&['DATE ISSUED',S.issued],S.expired&&['DATE EXPIRED',S.expired]].filter(Boolean);
+b=`<div class=bd><div class=ph style="width:${sq?24:22}mm;height:${sq?24:27}mm;border-radius:${sq?'50%':S.shape=='rounded'?'2mm':'0'};${S.photo?`background-image:url(${S.photo})`:''}">${S.photo?'':'PHOTO'}</div><div class=nm>${esc(S.name)}</div><div class=pl>${esc(S.des)}</div>${f.length?'<div class=fg>'+f.map(x=>`<div><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join('')+'</div>':''}</div>`}
 else b=`<div class=bd style="justify-content:space-evenly;padding-top:0"><div class=rs>${esc(S.ret)}</div>${S.ssg?`<div style="width:100%"><div class=sg></div><div class=cp style="margin-top:1mm">${esc(S.sigc)}</div></div>`:''}${S.snt?`<div class=nt><b>${esc(S.nh)}</b>${esc(S.nt)}</div>`:''}</div>`;
-return`<div class="card t-${S.template||'classic'}">${wm}${head}${b}<div class=ft>${esc(front?S.ft1:S.ft2)}</div></div>`}
+const custom=(S.extra||[]).map((e,i)=>{if((e.side||'front')!==(front?'front':'back'))return '';const x=Math.max(0,Math.min(90,Number.isFinite(+e.x)?+e.x:8)),y=Math.max(0,Math.min(95,Number.isFinite(+e.y)?+e.y:70));return `<div class="custom-field" data-move="${i}" style="left:${x}%;top:${y}%"><small>${esc(e.l||'')}</small><b>${esc(e.v||'')}</b></div>`}).join('');
+return`<div class="card t-${S.template||'classic'}">${wm}${head}${b}${custom}<div class=ft>${esc(front?S.ft1:S.ft2)}</div></div>`}
 function render(){const s=document.documentElement.style;s.setProperty('--navy',S.navy);s.setProperty('--royal',S.royal);s.setProperty('--red',S.red);s.setProperty('--tx',S.tx);s.setProperty('--hf',`'${S.hf}',Caladea,Carlito,serif`);
 $('fr').innerHTML=card(1);$('bk').innerHTML=card(0);
 const z=$('sz');if(z)z.textContent=`Output: ${S.ow} × ${(S.ow*85.6/54).toFixed(1)} mm = ${Math.round(S.ow/25.4*S.dpi)} × ${Math.round(S.ow*85.6/54/25.4*S.dpi)} px`;
@@ -383,11 +400,16 @@ async function loadRecord(id){
  Object.assign(S,{recordId:r.id,name:r.name,des:r.designation,issued:r.dateIssued||'',expired:r.dateExpired||'',extra:r.extra||[],photo:r.photoData||''});
  buildUI();render();apiStatus('Loaded '+r.name+'.');
 }
+let activeDrag=null;
+document.addEventListener('pointerdown',e=>{const field=e.target.closest('[data-move]');if(!field)return;const card=field.closest('.card');if(!card)return;activeDrag={index:+field.dataset.move,card,field,rect:card.getBoundingClientRect(),dx:e.clientX-field.getBoundingClientRect().left,dy:e.clientY-field.getBoundingClientRect().top};field.setPointerCapture?.(e.pointerId);e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!activeDrag)return;const d=activeDrag,r=d.rect;const x=Math.max(0,Math.min(90,(e.clientX-r.left-d.dx)/r.width*100)),y=Math.max(0,Math.min(95,(e.clientY-r.top-d.dy)/r.height*100));const item=S.extra[d.index];if(!item)return;item.x=+x.toFixed(1);item.y=+y.toFixed(1);d.field.style.left=item.x+'%';d.field.style.top=item.y+'%'});
+document.addEventListener('pointerup',()=>{if(!activeDrag)return;activeDrag=null;render()});
+document.addEventListener('pointercancel',()=>{if(activeDrag){activeDrag=null;render()}});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
 if(k){S[k]=t.type=='checkbox'?+t.checked:t.type=='range'||t.type=='number'?+t.value:t.value}
 else if(t.id==='adminDateIssued'){S.issued=t.value;render()}
 else if(t.id==='adminDateExpired'){S.expired=t.value;render()}
-else if(t.dataset.ei!==undefined)S.extra[t.dataset.ei][t.dataset.ef]=t.value;
+else if(t.dataset.ei!==undefined){const i=+t.dataset.ei,k=t.dataset.ef;S.extra[i][k]=(k==='x'||k==='y')?Math.max(0,Math.min(k==='x'?90:95,+t.value||0)):t.value;}
 else if(t.id=='pf'&&t.files[0])return rd(t.files[0],v=>{S.photo=v;render()});
 else if(t.id=='lf'&&t.files[0])return rd(t.files[0],v=>{S.logo=v;render()});
 else return;render()});
@@ -404,7 +426,7 @@ if(t.dataset.delete){if(confirm('Permanently delete this staff record and its st
 if(t.dataset.tab){window.TAB=t.dataset.tab;$('ui').dataset.tab=t.dataset.tab;return}
 if(t.dataset.template){applyTemplate(t.dataset.template);buildUI();render();return}
 if(t.dataset.dl!==undefined)return dl();
-if(t.id=='add'){S.extra.push({l:'LABEL',v:'Value'});$('ex').innerHTML=exHTML();render()}
+if(t.id=='add'){S.extra.push({l:'PHONE NUMBER',v:'080...',x:8,y:70,side:'front'});$('ex').innerHTML=exHTML();render()}
 else if(t.dataset.rm!==undefined){S.extra.splice(t.dataset.rm,1);$('ex').innerHTML=exHTML();render()}
 else if(t.dataset.p!==undefined){document.body.className=t.dataset.p;window.print();setTimeout(()=>document.body.className='',500)}
 else if(t.id=='rs'&&confirm('Reset every setting?')){try{localStorage.removeItem('gtmcid')}catch(x){}S=JSON.parse(JSON.stringify(D));buildUI();render()}});
