@@ -92,7 +92,7 @@ function setupStorage_() {
     const ss=SpreadsheetApp.create('GTMC Staff ID Card Records');
     const sh=ss.getActiveSheet(); sh.setName(APP.sheet);
     sh.appendRow(['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At','Verification Token','Design JSON']);
-    sh.setFrozenRows(1); sh.getRange(1,1,1,11).setFontWeight('bold');
+    sh.setFrozenRows(1); sh.getRange(1,1,1,12).setFontWeight('bold');
     ssId=ss.getId(); p.setProperty('IDCARD_SHEET_ID',ssId);
   }
   migrateSheetSchema_();
@@ -161,7 +161,7 @@ function save_(r) {
     let found=false;
     for(let i=1;i<rows.length;i++) if(String(rows[i][0])===id){sh.getRange(i+1,1,1,data.length).setValues([data]);found=true;break;}
     if(!found) sh.appendRow(data);
-    return {ok:true,record:{id,name,designation:data[2],dateIssued:data[3],dateExpired:data[4],extra:data[5]?JSON.parse(data[5]):[],photoUrl,createdAt:data[8],updatedAt:data[9],verificationToken,design:r.design||{}};
+    return {ok:true,record:{id,name,designation:data[2],dateIssued:data[3],dateExpired:data[4],extra:data[5]?JSON.parse(data[5]):[],photoUrl,createdAt:data[8],updatedAt:data[9],verificationToken,design:r.design||{}}};
   } finally {lock.releaseLock();}
 }
 function findCreated_(rows,id){for(let i=1;i<rows.length;i++)if(String(rows[i][0])===id)return rows[i][8];return '';}
