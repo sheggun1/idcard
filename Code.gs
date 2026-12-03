@@ -96,7 +96,11 @@ function row_(r) { return {id:String(r[0]),name:String(r[1]),staffId:String(r[2]
 function safeJson_(v) { try{return JSON.parse(v||'[]')}catch(e){return []} }
 function get_(id) {
   const sh=store_().sheet, rows=sh.getDataRange().getValues();
-  for(let i=1;i<rows.length;i++) if(String(rows[i][0])===String(id)) return {ok:true,record:row_(rows[i])};
+  for(let i=1;i<rows.length;i++) if(String(rows[i][0])===String(id)) {
+    const rec=row_(rows[i]);
+    if(rows[i][6]) { try { const blob=DriveApp.getFileById(String(rows[i][6])).getBlob(); rec.photoData='data:'+blob.getContentType()+';base64,'+Utilities.base64Encode(blob.getBytes()); } catch(e) {} }
+    return {ok:true,record:rec};
+  }
   throw new Error('Record not found.');
 }
 function save_(r) {
