@@ -92,7 +92,7 @@ function setupStorage_() {
     const ss=SpreadsheetApp.create('GTMC Staff ID Card Records');
     const sh=ss.getActiveSheet(); sh.setName(APP.sheet);
     sh.appendRow(['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At','Verification Token']);
-    sh.setFrozenRows(1); sh.getRange(1,1,1,10).setFontWeight('bold');
+    sh.setFrozenRows(1); sh.getRange(1,1,1,11).setFontWeight('bold');
     ssId=ss.getId(); p.setProperty('IDCARD_SHEET_ID',ssId);
   }
   migrateSheetSchema_();
@@ -108,10 +108,10 @@ function migrateSheetSchema_() {
   if(headers[10]!=='Verification Token') sh.getRange(1,11).setValue('Verification Token');
   if(headers[2]==='Staff ID') {
     const rows=sh.getDataRange().getValues();
-    const migrated=[['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At']];
+    const migrated=[['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At','Verification Token']];
     for(let i=1;i<rows.length;i++){const r=rows[i];migrated.push([r[0],r[1],r[3],'',r[4],r[5],r[6],r[7],r[8],r[9],Utilities.getUuid()]);}
-    sh.clearContents(); sh.getRange(1,1,migrated.length,10).setValues(migrated);
-    sh.setFrozenRows(1); sh.getRange(1,1,1,10).setFontWeight('bold');
+    sh.clearContents(); sh.getRange(1,1,migrated.length,11).setValues(migrated);
+    sh.setFrozenRows(1); sh.getRange(1,1,1,11).setFontWeight('bold');
   }
 }
 function store_() {
