@@ -1,10 +1,11 @@
 /**
  * GTMC Staff ID Card Maker — private records backend.
  * Deploy as Web App: Execute as Me; access Anyone.
- * Set the first administrator once with initializeFirstAdmin().
+ * Default administrator is created automatically on first request.
  */
 const APP = { version: '1.0.0', sheet: 'Staff Records', folder: 'GTMC ID Card Photos' };
 function doGet(e) {
+  ensureSetup_();
   const cb = e && e.parameter && e.parameter.callback;
   const action = e && e.parameter && e.parameter.action;
   if (action !== 'health') return output_({ ok:false, error:'Use the application interface.' }, cb);
@@ -27,6 +28,7 @@ function output_(obj, callback) {
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
 function route_(r) {
+  ensureSetup_();
   switch (r.action) {
     case 'login': return login_(r);
     case 'logout': return logout_(r);
@@ -37,18 +39,22 @@ function route_(r) {
     default: throw new Error('Unknown action.');
   }
 }
-function initializeFirstAdmin() {
-  // EDIT these two values, run this function once from the Apps Script editor, then remove them.
-  const email = 'CHANGE-THIS-EMAIL';
-  const password = 'CHANGE-THIS-TO-A-LONG-UNIQUE-PASSWORD';
-  if (email.indexOf('CHANGE-THIS') === 0 || password.indexOf('CHANGE-THIS') === 0)
-    throw new Error('Edit the email and password in initializeFirstAdmin() before running.');
-  const p = PropertiesService.getScriptProperties();
-  if (p.getProperty('IDCARD_ADMIN_HASH')) throw new Error('Administrator is already initialized. Use the password recovery process instead.');
-  const salt = Utilities.getUuid() + Utilities.getUuid();
-  p.setProperties({ IDCARD_ADMIN_EMAIL:email.toLowerCase().trim(), IDCARD_ADMIN_SALT:salt, IDCARD_ADMIN_HASH:hash_(password,salt) });
+function ensureSetup_() {
+  const p=PropertiesService.getScriptProperties();
+  // One-time migration/bootstrap: create the requested default admin if not yet configured.
+  if (!p.getProperty('IDCARD_ADMIN_USERNAME')) {
+    const salt=Utilities.getUuid()+Utilities.getUuid();
+    p.setProperties({
+      IDCARD_ADMIN_USERNAME:'admin',
+      IDCARD_ADMIN_SALT:salt,
+      IDCARD_ADMIN_HASH:hash_('admin123',salt)
+    });
+  }
   setupStorage_();
-  return 'Administrator and storage initialized.';
+}
+function initializeFirstAdmin() {
+  ensureSetup_();
+  return 'Default administrator and Google Sheet/Drive storage are ready.';
 }
 function hash_(password,salt) {
   let bytes = Utilities.newBlob(salt + password).getBytes();
@@ -56,10 +62,10 @@ function hash_(password,salt) {
   return Utilities.base64EncodeWebSafe(bytes);
 }
 function login_(r) {
-  const p=PropertiesService.getScriptProperties(), email=String(r.email||'').toLowerCase().trim();
-  if (!p.getProperty('IDCARD_ADMIN_HASH') || email !== p.getProperty('IDCARD_ADMIN_EMAIL') ||
+  const p=PropertiesService.getScriptProperties(), username=String(r.username||r.email||'').trim();
+  if (!p.getProperty('IDCARD_ADMIN_HASH') || username !== p.getProperty('IDCARD_ADMIN_USERNAME') ||
       hash_(String(r.password||''),p.getProperty('IDCARD_ADMIN_SALT')) !== p.getProperty('IDCARD_ADMIN_HASH'))
-    throw new Error('Email or password is incorrect.');
+    throw new Error('Username or password is incorrect.');
   const token=Utilities.getUuid()+Utilities.getUuid();
   CacheService.getScriptCache().put('idcard_session_'+token,'admin',21600);
   return {ok:true,token:token,expiresIn:21600};
