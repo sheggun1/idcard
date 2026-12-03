@@ -291,7 +291,7 @@ async function refreshRecords(){
 }
 async function loadRecord(id){
  const data=await apiCall({action:'get',token:ADMIN_TOKEN,id}),r=data.record;
- Object.assign(S,{id:r.id,name:r.name,staffId:r.staffId,id:r.staffId||S.id,des:r.designation,val:r.validUntil,extra:r.extra||[],photo:r.photoData||''});
+ Object.assign(S,{recordId:r.id,name:r.name,id:r.staffId||'',des:r.designation,val:r.validUntil,extra:r.extra||[],photo:r.photoData||''});
  buildUI();render();apiStatus('Loaded '+r.name+'.');
 }
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
