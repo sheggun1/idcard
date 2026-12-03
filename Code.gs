@@ -44,6 +44,8 @@ function route_(r) {
     case 'get': requireSession_(r.token); return get_(r.id);
     case 'getSettings': requireSession_(r.token); return getSettings_();
     case 'saveSettings': requireSession_(r.token); return saveSettings_(r.settings || {});
+    case 'saveTemplate': requireSession_(r.token); return saveTemplate_(r.name,r.design||{});
+    case 'deleteTemplate': requireSession_(r.token); return deleteTemplate_(r.id);
     default: throw new Error('Unknown action.');
   }
 }
@@ -174,7 +176,23 @@ function delete_(id) {
 function saveSettings_(s){
  const p=PropertiesService.getScriptProperties();
  if(s.signatureData){const m=String(s.signatureData).match(/^data:image\/(?:png|jpeg);base64,([\s\S]+)$/);if(!m)throw new Error('Signature must be PNG or JPG.');const bytes=Utilities.base64Decode(m[1]);if(bytes.length>2*1024*1024)throw new Error('Signature must be 2 MB or smaller.');const old=p.getProperty('IDCARD_SIGNATURE_FILE_ID');const type=String(s.signatureData).match(/^data:(image\/(?:png|jpeg))/)[1];const f=DriveApp.getFolderById(p.getProperty('IDCARD_FOLDER_ID')).createFile(Utilities.newBlob(bytes,type,'gtmc-authorised-signature'));f.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);if(old)try{DriveApp.getFileById(old).setTrashed(true)}catch(e){}p.setProperty('IDCARD_SIGNATURE_FILE_ID',f.getId());}
- p.setProperty('IDCARD_SIGNATORY',String(s.signatory||''));p.setProperty('IDCARD_SIGNATORY_TITLE',String(s.signatoryTitle||'Principal'));return getSettings_();
+ if(Object.prototype.hasOwnProperty.call(s,'signatory'))p.setProperty('IDCARD_SIGNATORY',String(s.signatory||''));
+ if(Object.prototype.hasOwnProperty.call(s,'signatoryTitle'))p.setProperty('IDCARD_SIGNATORY_TITLE',String(s.signatoryTitle||'Principal'));
+ if(Object.prototype.hasOwnProperty.call(s,'dateIssued'))p.setProperty('IDCARD_DEFAULT_DATE_ISSUED',String(s.dateIssued||''));
+ if(Object.prototype.hasOwnProperty.call(s,'dateExpired'))p.setProperty('IDCARD_DEFAULT_DATE_EXPIRED',String(s.dateExpired||''));
+ return getSettings_();
 }
-function getSettings_(){const p=PropertiesService.getScriptProperties(),o={ok:true,signatory:p.getProperty('IDCARD_SIGNATORY')||'',signatoryTitle:p.getProperty('IDCARD_SIGNATORY_TITLE')||'Principal',signatureData:''};const id=p.getProperty('IDCARD_SIGNATURE_FILE_ID');if(id)try{const b=DriveApp.getFileById(id).getBlob();o.signatureData='data:'+b.getContentType()+';base64,'+Utilities.base64Encode(b.getBytes())}catch(e){}return o;}
+function getSettings_(){const p=PropertiesService.getScriptProperties(),o={ok:true,signatory:p.getProperty('IDCARD_SIGNATORY')||'',signatoryTitle:p.getProperty('IDCARD_SIGNATORY_TITLE')||'Principal',signatureData:'',dateIssued:p.getProperty('IDCARD_DEFAULT_DATE_ISSUED')||'',dateExpired:p.getProperty('IDCARD_DEFAULT_DATE_EXPIRED')||'',savedTemplates:savedTemplates_()};const id=p.getProperty('IDCARD_SIGNATURE_FILE_ID');if(id)try{const b=DriveApp.getFileById(id).getBlob();o.signatureData='data:'+b.getContentType()+';base64,'+Utilities.base64Encode(b.getBytes())}catch(e){}return o;}
 function verifyPage_(token){const sh=store_().sheet,rows=sh.getDataRange().getValues();let r=null;for(let i=1;i<rows.length;i++)if(token&&String(rows[i][10]||'')===token){r=rows[i];break;}const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));if(!r)return HtmlService.createHtmlOutput('<main style="font:16px Arial;padding:32px"><h2>GTMC ID Card Verification</h2><p>Invalid or unrecognised verification code.</p></main>');const today=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd');const expired=r[4]&&dateValue_(r[4])<today;const status=expired?'EXPIRED':'VALID';return HtmlService.createHtmlOutput('<main style="font:16px Arial;max-width:560px;margin:40px auto;padding:24px;border:1px solid #d8e0eb;border-radius:14px;color:#10284a"><h2 style="color:#0756a8">GREATER TOMORROW MODEL COLLEGE</h2><h3>STAFF ID CARD VERIFICATION</h3><p style="font-weight:bold;color:'+(expired?'#b42318':'#16803c')+'">'+status+'</p><p><b>Name:</b> '+esc(r[1])+'</p><p><b>Designation:</b> '+esc(r[2])+'</p><p><b>Date issued:</b> '+esc(dateValue_(r[3]))+'</p><p><b>Date expired:</b> '+esc(dateValue_(r[4]))+'</p><p>This card record was issued through the GTMC ID Card system.</p></main>').setTitle('GTMC Staff ID Verification');}
+
+function savedTemplates_(){const p=PropertiesService.getScriptProperties();try{return JSON.parse(p.getProperty('IDCARD_SAVED_TEMPLATES')||'[]')}catch(e){return []}}
+function saveTemplate_(name,design){
+ name=String(name||'').trim();if(!name)throw new Error('Template name is required.');
+ const keys=['template','n1','n2','loc','motto','ft1','ft2','ret','sigc','nh','nt','navy','royal','red','tx','hf','shape','hl','wm','wmo','sm','ssg','snt','extra'];
+ const clean={};keys.forEach(k=>{if(Object.prototype.hasOwnProperty.call(design,k))clean[k]=design[k]});
+ const list=savedTemplates_(),id=Utilities.getUuid();list.push({id,name,design:clean,createdAt:new Date().toISOString()});
+ if(list.length>12)list.shift();
+ const json=JSON.stringify(list);if(json.length>7500)throw new Error('Template library storage limit reached. Delete an older template or reduce custom fields.');
+ PropertiesService.getScriptProperties().setProperty('IDCARD_SAVED_TEMPLATES',json);return {ok:true,savedTemplates:list};
+}
+function deleteTemplate_(id){const list=savedTemplates_().filter(t=>String(t.id)!==String(id));PropertiesService.getScriptProperties().setProperty('IDCARD_SAVED_TEMPLATES',JSON.stringify(list));return {ok:true,savedTemplates:list};}
