@@ -160,6 +160,62 @@ input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset
  .template-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:390px){.main{gap:14px}.pv{zoom:1.45}.ui{padding:12px}}
+
+/* Distinct physical layouts — templates change composition, not just palette */
+.card.t-corporate .hd{height:20mm!important;align-items:flex-start;padding-left:3mm;text-align:left}
+.card.t-corporate .disc{position:absolute;right:3mm;top:3mm;width:13mm!important;height:13mm!important}
+.card.t-corporate .sn{max-width:34mm;text-align:left}
+.card.t-corporate .sub{text-align:left}
+.card.t-corporate .bd{display:grid;grid-template-columns:19mm 1fr;grid-template-rows:auto auto auto 1fr;gap:1.2mm;align-content:start;padding:3mm 2.5mm}
+.card.t-corporate .ph{grid-column:1;grid-row:1/4;width:18mm!important;height:25mm!important}
+.card.t-corporate .nm,.card.t-corporate .pl,.card.t-corporate .fg{grid-column:2;text-align:left}
+.card.t-corporate .nm{align-self:end;font-size:7pt}
+.card.t-corporate .pl{align-self:start}
+.card.t-corporate .fg{grid-column:1/3;grid-template-columns:1fr 1fr;text-align:left;margin-top:1mm}
+.card.t-emerald .hd{height:26mm!important;padding-top:1mm}
+.card.t-emerald .bd{padding-top:0;background:linear-gradient(145deg,#f4faf7,#fff)}
+.card.t-emerald .ph{margin-top:-5mm;z-index:3;width:25mm!important;height:25mm!important;border:1.2mm solid #c9a96e!important;box-shadow:0 1mm 2mm #0002}
+.card.t-emerald .nm{font-family:Georgia,serif;font-size:8.5pt;letter-spacing:.05em}
+.card.t-emerald .fg{border-top:.35mm solid #c9a96e;padding-top:1.5mm}
+.card.t-burgundy .hd{height:19mm!important;align-items:flex-start;text-align:left;padding:2mm 3mm 0 15mm}
+.card.t-burgundy .disc{position:absolute;left:2mm;top:3mm;width:11mm!important;height:11mm!important}
+.card.t-burgundy .sn,.card.t-burgundy .sub{text-align:left}
+.card.t-burgundy .bd{display:grid;grid-template-columns:17mm 1fr;grid-template-rows:auto auto 1fr;gap:1mm;padding:3mm 2.5mm}
+.card.t-burgundy .ph{grid-column:1;grid-row:1/3;width:16mm!important;height:22mm!important;border:1mm solid #c9a96e}
+.card.t-burgundy .nm,.card.t-burgundy .pl{grid-column:2;text-align:left}
+.card.t-burgundy .fg{grid-column:1/3;text-align:left;border-top:.4mm solid #e4cbd2;padding-top:1mm}
+.card.t-slate .hd{height:18mm!important;flex-direction:row;justify-content:flex-start;text-align:left;padding:2mm 3mm;gap:2mm}
+.card.t-slate .disc{width:12mm!important;height:12mm!important}
+.card.t-slate .sn{text-align:left;font-size:7pt}
+.card.t-slate .sub{position:absolute;left:17mm;bottom:1mm}
+.card.t-slate .bd{display:grid;grid-template-columns:20mm 1fr;grid-template-rows:auto auto 1fr;gap:1mm;padding:3mm}
+.card.t-slate .ph{grid-column:1;grid-row:1/4;width:19mm!important;height:26mm!important}
+.card.t-slate .nm,.card.t-slate .pl{grid-column:2;text-align:left}
+.card.t-slate .fg{grid-column:2;display:flex;flex-direction:column;text-align:left;gap:1mm}
+.card.t-teal .hd{height:23mm!important;clip-path:polygon(0 0,100% 0,100% 82%,0 100%)}
+.card.t-teal .bd{padding-top:1mm}
+.card.t-teal .ph{width:23mm!important;height:25mm!important;border-radius:4mm 0 4mm 0!important;border:1mm solid #d4a95f}
+.card.t-teal .nm{font-size:8.5pt;color:#064e59}
+.card.t-teal .fg{grid-template-columns:1fr 1fr;text-align:left;background:#edf7f6;padding:1.5mm;border-left:1mm solid #0f7882}
+.card.t-executive .hd{height:25mm!important}
+.card.t-executive .bd{padding-top:1.5mm}
+.card.t-executive .ph{width:24mm!important;height:27mm!important;border:1mm double #b99755!important}
+.card.t-modern .hd{height:21mm!important;flex-direction:row;justify-content:flex-start;text-align:left;padding:2mm;gap:2mm}
+.card.t-modern .disc{width:12mm!important;height:12mm!important}
+.card.t-modern .sn{text-align:left;font-size:7pt}
+.card.t-modern .sub{position:absolute;bottom:1mm;left:16mm}
+.card.t-modern .bd{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;gap:1mm;padding:2.5mm}
+.card.t-modern .ph{grid-column:1/3;justify-self:center;width:20mm!important;height:20mm!important}
+.card.t-modern .nm,.card.t-modern .pl{grid-column:1/3}
+.card.t-modern .fg{grid-column:1/3}
+.card.t-classic .hd{height:28.5mm!important}
+.card.t-classic .bd{padding-top:2mm}
+.api-panel{border-top:1px solid #d5dbe8;margin-top:14px;padding-top:8px}
+.api-panel input{width:100%!important;margin:3px 0}
+.api-status{font-size:11px;color:#52677f;white-space:pre-wrap;margin:5px 0}
+.record-list{max-height:180px;overflow:auto}
+.record-row{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px;border-bottom:1px solid #e3e8f3;font-size:11px}
+.record-row button{font-size:10px;padding:4px 6px}
 </style></head><body>
 <div class="ui" id="ui"></div>
 <div class="main"><div><div class="cap">FRONT</div><div class="pv" id="fr"></div></div><div><div class="cap">BACK</div><div class="pv" id="bk"></div></div></div>
@@ -198,7 +254,13 @@ function exHTML(){return S.extra.map((e,i)=>`<div class=ex><input data-ei=${i} d
 function buildUI(){$('ui').innerHTML='<h1>Staff ID Card Maker</h1><div class=tabs><button data-tab=c>Card</button><button data-tab=s>Settings</button></div>'+
 '<div class="sec c"><h2>Professional templates</h2><div class="template-grid">'+TEMPLATES.map(t=>'<button class="template-option '+(S.template===t.id?'active':'')+'" data-template="'+t.id+'" style="--swatch:'+t.swatch+'">'+t.name+'<small>Apply design</small></button>').join('')+'</div><p class=hint>Choose a starting design, then customise its colours and details below.</p></div>'+
 C.map(([h,t,a],i)=>`<div class="sec ${t}"><h2>${h}</h2>`+a.map(ctl).join('')+(i==0?'<div id=ex>'+exHTML()+'</div><button class=g id=add>+ Add field</button><label>Photo<input type=file accept="image/*" id=pf></label>':'')+(i==5?'<p id=sz class=hint></p><p class=hint>Height follows the card ratio. PNG/JPG = picture, PDF = print shop, SVG = editable vector for CorelDRAW / Illustrator (File > Import, then Save As .CDR). A .cdr file cannot be made by a web page.</p><button data-dl>Download</button>':'')+'</div>').join('')+
-'<div class="sec c"><h2>Files</h2><label>Replace logo<input type=file accept="image/*" id=lf></label><h2>Download / print</h2><button data-dl>Download file</button><button data-p="">Print both</button><button data-p=pf>Print front</button><button data-p=pb>Print back</button><p class=hint>File type, size and resolution are in the Settings tab.</p></div><div class="sec s"><h2>Reset</h2><button class=g id=rs>Reset all settings</button></div>';$('ui').dataset.tab=window.TAB||'c'}
+'<div class="sec c"><h2>Files</h2><label>Replace logo<input type=file accept="image/*" id=lf></label><h2>Download / print</h2><button data-dl>Download file</button><button data-p="">Print both</button><button data-p=pf>Print front</button><button data-p=pb>Print back</button><p class=hint>File type, size and resolution are in the Settings tab.</p></div><div class="sec s"><h2>Reset</h2><button class=g id=rs>Reset all settings</button></div>';$('ui').dataset.tab=window.TAB||'c';
+$('ui').insertAdjacentHTML('beforeend',`<div class="api-panel"><h2>Private staff records</h2>
+<label>Apps Script Web App URL</label><input id="apiUrl" type="text" placeholder="Paste your Apps Script /exec URL">
+<div id="authBox"><label>Administrator email</label><input id="adminEmail" type="text" autocomplete="username"><label>Password</label><input id="adminPass" type="password" autocomplete="current-password"><button id="adminLogin">Sign in</button></div>
+<div id="recordBox" hidden><button id="saveRecord">Save this person</button><button class="g" id="refreshRecords">Refresh records</button><button class="g" id="adminLogout">Sign out</button><div id="recordList" class="record-list"></div></div>
+<div id="apiStatus" class="api-status">Records are stored in your private Google Sheet and Drive folder after backend setup.</div></div>`);
+$('apiUrl').value=localStorage.getItem('gtmcid_api')||'';}
 const rd=(f,cb)=>{const r=new FileReader;r.onload=()=>cb(r.result);r.readAsDataURL(f)};
 function card(front){const hd=S.hl?(front?28.5:25):(front?17:14),dd=front?15:12;
 const head=`<div class=hd style="height:${hd}mm">${S.hl?`<div class=disc style="width:${dd}mm;height:${dd}mm"><img src="${S.logo}"></div>`:''}<div class=sn>${esc(S.n1)}\n${esc(S.n2)}</div><div class=sub>${esc(S.loc)}${S.sm&&S.motto?'  |  '+esc(S.motto):''}</div></div>`;
@@ -213,13 +275,40 @@ function render(){const s=document.documentElement.style;s.setProperty('--navy',
 $('fr').innerHTML=card(1);$('bk').innerHTML=card(0);
 const z=$('sz');if(z)z.textContent=`Output: ${S.ow} × ${(S.ow*85.6/54).toFixed(1)} mm = ${Math.round(S.ow/25.4*S.dpi)} × ${Math.round(S.ow*85.6/54/25.4*S.dpi)} px`;
 try{const o=Object.assign({},S);o.photo='';localStorage.setItem('gtmcid',JSON.stringify(o))}catch(e){}}
+
+let ADMIN_TOKEN=sessionStorage.getItem('gtmcid_token')||'';
+const apiStatus=m=>{const el=$('apiStatus');if(el)el.textContent=m};
+async function apiCall(payload){
+ const url=$('apiUrl').value.trim();if(!url)throw new Error('Enter your Apps Script Web App URL first.');
+ localStorage.setItem('gtmcid_api',url);
+ const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+ const data=await res.json();if(!data.ok)throw new Error(data.error||'Request failed.');return data;
+}
+async function refreshRecords(){
+ const data=await apiCall({action:'list',token:ADMIN_TOKEN});
+ $('recordList').innerHTML=data.records.map(r=>'<div class="record-row"><span>'+esc(r.name)+' · '+esc(r.staffId)+'</span><span><button data-load="'+esc(r.id)+'">Load</button><button class="g" data-delete="'+esc(r.id)+'">Delete</button></span></div>').join('')||'<p class="hint">No saved records yet.</p>';
+ apiStatus(data.records.length+' saved staff record(s).');
+}
+async function loadRecord(id){
+ const data=await apiCall({action:'get',token:ADMIN_TOKEN,id}),r=data.record;
+ Object.assign(S,{id:r.id,name:r.name,staffId:r.staffId,id:r.staffId||S.id,des:r.designation,val:r.validUntil,extra:r.extra||[],photo:r.photoData||''});
+ buildUI();render();apiStatus('Loaded '+r.name+'.');
+}
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;
 if(k){S[k]=t.type=='checkbox'?+t.checked:t.type=='range'||t.type=='number'?+t.value:t.value}
 else if(t.dataset.ei!==undefined)S.extra[t.dataset.ei][t.dataset.ef]=t.value;
 else if(t.id=='pf'&&t.files[0])return rd(t.files[0],v=>{S.photo=v;render()});
 else if(t.id=='lf'&&t.files[0])return rd(t.files[0],v=>{S.logo=v;render()});
 else return;render()});
-document.addEventListener('click',e=>{const t=e.target.closest('button')||e.target;
+document.addEventListener('click',async e=>{const t=e.target.closest('button')||e.target;
+try{
+if(t.id==='adminLogin'){const d=await apiCall({action:'login',email:$('adminEmail').value,password:$('adminPass').value});ADMIN_TOKEN=d.token;sessionStorage.setItem('gtmcid_token',ADMIN_TOKEN);$('authBox').hidden=true;$('recordBox').hidden=false;await refreshRecords();return}
+if(t.id==='refreshRecords'){await refreshRecords();return}
+if(t.id==='adminLogout'){await apiCall({action:'logout',token:ADMIN_TOKEN});ADMIN_TOKEN='';sessionStorage.removeItem('gtmcid_token');$('authBox').hidden=false;$('recordBox').hidden=true;apiStatus('Signed out.');return}
+if(t.id==='saveRecord'){const d=await apiCall({action:'save',token:ADMIN_TOKEN,record:{id:S.recordId||'',name:S.name,staffId:S.id,designation:S.des,validUntil:S.val,extra:S.extra,photoData:S.photo||''}});S.recordId=d.record.id;S.photo='';render();await refreshRecords();apiStatus('Saved '+d.record.name+'.');return}
+if(t.dataset.load){await loadRecord(t.dataset.load);return}
+if(t.dataset.delete){if(confirm('Permanently delete this staff record and its stored photograph?')){await apiCall({action:'delete',token:ADMIN_TOKEN,id:t.dataset.delete});await refreshRecords()}return}
+}catch(err){apiStatus(err.message);return}
 if(t.dataset.tab){window.TAB=t.dataset.tab;$('ui').dataset.tab=t.dataset.tab;return}
 if(t.dataset.template){applyTemplate(t.dataset.template);buildUI();render();return}
 if(t.dataset.dl!==undefined)return dl();
