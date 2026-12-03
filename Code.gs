@@ -81,12 +81,27 @@ function setupStorage_() {
   if (!ssId) {
     const ss=SpreadsheetApp.create('GTMC Staff ID Card Records');
     const sh=ss.getActiveSheet(); sh.setName(APP.sheet);
-    sh.appendRow(['Record ID','Full Name','Staff ID','Designation','Valid Until','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At']);
+    sh.appendRow(['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At']);
     sh.setFrozenRows(1); sh.getRange(1,1,1,10).setFontWeight('bold');
     ssId=ss.getId(); p.setProperty('IDCARD_SHEET_ID',ssId);
   }
+  migrateSheetSchema_();
   if (!folderId) { folderId=DriveApp.createFolder(APP.folder).getId(); p.setProperty('IDCARD_FOLDER_ID',folderId); }
   return {sheetId:ssId,folderId:folderId};
+}
+function migrateSheetSchema_() {
+  const p=PropertiesService.getScriptProperties(), id=p.getProperty('IDCARD_SHEET_ID');
+  if(!id) return;
+  const sh=SpreadsheetApp.openById(id).getSheetByName(APP.sheet);
+  if(!sh) return;
+  const headers=sh.getRange(1,1,1,Math.max(10,sh.getLastColumn())).getValues()[0];
+  if(headers[2]==='Staff ID') {
+    const rows=sh.getDataRange().getValues();
+    const migrated=[['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At']];
+    for(let i=1;i<rows.length;i++){const r=rows[i];migrated.push([r[0],r[1],r[3],'',r[4],r[5],r[6],r[7],r[8],r[9]]);}
+    sh.clearContents(); sh.getRange(1,1,migrated.length,10).setValues(migrated);
+    sh.setFrozenRows(1); sh.getRange(1,1,1,10).setFontWeight('bold');
+  }
 }
 function store_() {
   const p=PropertiesService.getScriptProperties();
@@ -98,7 +113,8 @@ function list_() {
   const sh=store_().sheet, values=sh.getDataRange().getValues();
   return {ok:true,records:values.slice(1).filter(r=>r[0]).map(row_).reverse()};
 }
-function row_(r) { return {id:String(r[0]),name:String(r[1]),staffId:String(r[2]),designation:String(r[3]),validUntil:String(r[4]),extra:safeJson_(r[5]),photoUrl:String(r[7]||''),createdAt:String(r[8]||''),updatedAt:String(r[9]||'')}; }
+function row_(r) { return {id:String(r[0]),name:String(r[1]),designation:String(r[2]),dateIssued:dateValue_(r[3]),dateExpired:dateValue_(r[4]),extra:safeJson_(r[5]),photoUrl:String(r[7]||''),createdAt:String(r[8]||''),updatedAt:String(r[9]||'')}; }
+function dateValue_(v) { if(v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd'); return String(v||''); }
 function safeJson_(v) { try{return JSON.parse(v||'[]')}catch(e){return []} }
 function get_(id) {
   const sh=store_().sheet, rows=sh.getDataRange().getValues();
@@ -127,12 +143,12 @@ function save_(r) {
       if(photoId) try{DriveApp.getFileById(photoId).setTrashed(true)}catch(e){}
       photoId=file.getId(); photoUrl='https://drive.google.com/uc?export=view&id='+photoId;
     }
-    const data=[id,name,String(r.staffId||''),String(r.designation||''),String(r.validUntil||''),JSON.stringify(r.extra||[]),photoId,photoUrl,
+    const data=[id,name,String(r.designation||''),String(r.dateIssued||''),String(r.dateExpired||''),JSON.stringify(r.extra||[]),photoId,photoUrl,
       findCreated_(rows,id)||now.toISOString(),now.toISOString()];
     let found=false;
     for(let i=1;i<rows.length;i++) if(String(rows[i][0])===id){sh.getRange(i+1,1,1,data.length).setValues([data]);found=true;break;}
     if(!found) sh.appendRow(data);
-    return {ok:true,record:{id,name,staffId:data[2],designation:data[3],validUntil:data[4],extra:data[5]?JSON.parse(data[5]):[],photoUrl,createdAt:data[8],updatedAt:data[9]}};
+    return {ok:true,record:{id,name,designation:data[2],dateIssued:data[3],dateExpired:data[4],extra:data[5]?JSON.parse(data[5]):[],photoUrl,createdAt:data[8],updatedAt:data[9]}};
   } finally {lock.releaseLock();}
 }
 function findCreated_(rows,id){for(let i=1;i<rows.length;i++)if(String(rows[i][0])===id)return rows[i][8];return '';}
