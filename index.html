@@ -216,6 +216,89 @@ input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset
 .record-list{max-height:180px;overflow:auto}
 .record-row{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px;border-bottom:1px solid #e3e8f3;font-size:11px}
 .record-row button{font-size:10px;padding:4px 6px}
+
+/* Additional layout families inspired by the supplied ID-card reference gallery.
+   These are original compositions for staff identification, not copied templates. */
+.card.t-photo{border:0;border-radius:1mm;background:#f5f8fc}
+.card.t-photo .hd{height:23mm!important;align-items:flex-start;text-align:left;padding:3mm 3mm 0 18mm;background:linear-gradient(125deg,#0b2038,#1c5278)!important}
+.card.t-photo .hd:before{height:1.4mm;background:#d5a64a}
+.card.t-photo .hd:after{width:42mm;height:42mm;right:-22mm;top:-20mm;border:1.2mm solid #ffffff20}
+.card.t-photo .disc{position:absolute;left:3mm;top:4mm;width:12mm!important;height:12mm!important;border:1mm solid #d5a64a}
+.card.t-photo .sn,.card.t-photo .sub{text-align:left}
+.card.t-photo .bd{display:grid;grid-template-columns:21mm 1fr;grid-template-rows:auto auto auto 1fr;gap:1.1mm;padding:3mm 2.5mm;background:#f5f8fc}
+.card.t-photo .ph{grid-column:1;grid-row:1/4;width:20mm!important;height:27mm!important;border:1mm solid #d5a64a}
+.card.t-photo .nm,.card.t-photo .pl{grid-column:2;text-align:left}
+.card.t-photo .nm{align-self:end;font-size:7pt}
+.card.t-photo .pl{align-self:start;border-radius:0;background:#d5a64a;color:#142c45}
+.card.t-photo .fg{grid-column:1/3;text-align:left;border-top:.4mm solid #cbd8e5;padding-top:1.2mm}
+.card.t-photo .ft{background:#102a45!important;letter-spacing:.2em}
+
+.card.t-college{border:1mm solid #d4dfc2;border-radius:2.5mm}
+.card.t-college .hd{height:25mm!important;background:linear-gradient(135deg,#123327,#315b43)!important;padding-top:2mm}
+.card.t-college .hd:before{height:1.5mm;background:#d8b45b}
+.card.t-college .hd:after{width:36mm;height:36mm;right:-18mm;top:-17mm;border:1mm solid #d8b45b55}
+.card.t-college .disc{border:1mm solid #d8b45b}
+.card.t-college .bd{align-items:center;padding:0 3mm 2mm;background:linear-gradient(180deg,#f5f8ef,#fff)}
+.card.t-college .ph{width:24mm!important;height:25mm!important;margin-top:-5mm;z-index:3;border:1.2mm solid #fff;outline:.6mm solid #a2b86b;border-radius:50%!important}
+.card.t-college .nm{font: bold 8.5pt Georgia,serif;color:#173c2e;letter-spacing:.04em;margin-top:1mm}
+.card.t-college .pl{width:auto;min-width:70%;background:#173c2e!important;border-radius:5mm;padding:1mm 3mm}
+.card.t-college .fg{border-top:.4mm solid #c7d5b6;padding-top:1.5mm}
+.card.t-college .ft{background:#173c2e!important;border-top:.5mm solid #d8b45b}
+
+.card.t-press{border:0;border-radius:0;background:#fff}
+.card.t-press .hd{height:19mm!important;align-items:flex-start;text-align:left;padding:2mm 3mm 0 15mm;background:#20252d!important}
+.card.t-press .hd:before{height:1.5mm;background:#c33d36}
+.card.t-press .hd:after{display:none}
+.card.t-press .disc{position:absolute;left:2mm;top:3mm;width:10.5mm!important;height:10.5mm!important;border:1mm solid #c33d36}
+.card.t-press .sn,.card.t-press .sub{text-align:left}
+.card.t-press .bd{display:grid;grid-template-columns:16mm 1fr;grid-template-rows:auto auto 1fr;gap:1mm;padding:2.5mm;background:linear-gradient(90deg,#20252d 0 2mm,#fff 2mm)}
+.card.t-press .ph{grid-column:1;grid-row:1/3;width:15mm!important;height:21mm!important;border:1mm solid #c33d36}
+.card.t-press .nm,.card.t-press .pl{grid-column:2;text-align:left}
+.card.t-press .pl{background:#c33d36!important;border-radius:0;letter-spacing:.06em}
+.card.t-press .fg{grid-column:1/3;text-align:left;border-top:.5mm solid #e5e5e5;padding-top:1.2mm}
+.card.t-press .ft{background:#20252d!important;border-top:1mm solid #c33d36}
+
+.card.t-medical{border:.4mm solid #b7d8d2;border-radius:2mm}
+.card.t-medical .hd{height:21mm!important;align-items:flex-start;text-align:left;padding:3mm 3mm 0 3mm;background:linear-gradient(120deg,#064b49,#087b72)!important}
+.card.t-medical .hd:before{height:1.4mm;background:#e4a64b}
+.card.t-medical .hd:after{width:30mm;height:30mm;right:-15mm;top:-15mm;border:1mm solid #ffffff28}
+.card.t-medical .disc{position:absolute;right:3mm;top:3mm;width:11mm!important;height:11mm!important;border:1mm solid #e4a64b}
+.card.t-medical .sn,.card.t-medical .sub{max-width:35mm;text-align:left}
+.card.t-medical .bd{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;gap:1mm;padding:2.5mm;background:#f3faf8}
+.card.t-medical .ph{grid-column:1/3;justify-self:center;width:21mm!important;height:22mm!important;border:1mm solid #4ab6a7;border-radius:3mm!important}
+.card.t-medical .nm,.card.t-medical .pl{grid-column:1/3}
+.card.t-medical .nm{color:#075b58;font-size:8pt}
+.card.t-medical .pl{background:#075b58!important;border-radius:5mm}
+.card.t-medical .fg{grid-column:1/3;text-align:left;background:#e4f3ef;padding:1.5mm;border-left:1mm solid #4ab6a7}
+.card.t-medical .ft{background:#075b58!important;border-top:.5mm solid #e4a64b}
+
+.card.t-logistics{border:0;border-radius:1mm;background:#f5f6f8}
+.card.t-logistics .hd{height:17mm!important;flex-direction:row;justify-content:flex-start;text-align:left;padding:2mm 3mm;gap:2mm;background:#293d59!important}
+.card.t-logistics .hd:before{height:1.4mm;background:#d18b38}
+.card.t-logistics .hd:after{width:33mm;height:33mm;right:-17mm;top:-17mm;border:1.5mm solid #ffffff18}
+.card.t-logistics .disc{width:11mm!important;height:11mm!important;border:1mm solid #d18b38}
+.card.t-logistics .sn{text-align:left;font-size:6.8pt}
+.card.t-logistics .sub{position:absolute;left:16mm;bottom:1mm}
+.card.t-logistics .bd{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;gap:1mm;padding:2.5mm;background:#f5f6f8}
+.card.t-logistics .ph{grid-column:1/3;justify-self:center;width:22mm!important;height:24mm!important;border:1mm solid #d18b38}
+.card.t-logistics .nm,.card.t-logistics .pl,.card.t-logistics .fg{grid-column:1/3}
+.card.t-logistics .pl{width:auto;justify-self:center;padding:1mm 4mm;background:#d18b38!important;color:#1f3047}
+.card.t-logistics .fg{grid-template-columns:1fr 1fr;text-align:left;border-top:.5mm solid #d9dfe6;padding-top:1.2mm}
+.card.t-logistics .ft{background:#293d59!important;border-top:.8mm solid #d18b38}
+
+.card.t-playful{border:0;border-radius:3mm;background:#fff8f6}
+.card.t-playful .hd{height:25mm!important;align-items:flex-start;text-align:left;padding:3mm;background:linear-gradient(135deg,#49316f,#744a9e)!important;clip-path:polygon(0 0,100% 0,100% 76%,0 100%)}
+.card.t-playful .hd:before{height:1.3mm;background:#f0b84a}
+.card.t-playful .hd:after{width:29mm;height:29mm;right:-8mm;top:7mm;border:4mm solid #e56d792e}
+.card.t-playful .disc{position:absolute;right:3mm;top:3mm;width:11mm!important;height:11mm!important;border:1mm solid #f0b84a}
+.card.t-playful .sn,.card.t-playful .sub{max-width:34mm;text-align:left}
+.card.t-playful .bd{align-items:center;padding:0 3mm 2mm;background:linear-gradient(180deg,#fff8f6,#fff)}
+.card.t-playful .ph{width:23mm!important;height:24mm!important;margin-top:-4mm;z-index:3;border:1.2mm solid #fff;outline:.7mm solid #e56d79;border-radius:4mm 50% 4mm 50%!important}
+.card.t-playful .nm{font: bold 8.5pt Georgia,serif;color:#49316f;margin-top:1.5mm}
+.card.t-playful .pl{width:auto;padding:1mm 4mm;background:#e56d79!important;border-radius:5mm}
+.card.t-playful .fg{background:#fff0ed;border-radius:2mm;padding:1.5mm}
+.card.t-playful .ft{background:#49316f!important;border-top:.6mm solid #f0b84a}
+
 </style></head><body>
 <div class="ui" id="ui"></div>
 <div class="main"><div><div class="cap">FRONT</div><div class="pv" id="fr"></div></div><div><div class="cap">BACK</div><div class="pv" id="bk"></div></div></div>
@@ -233,7 +316,13 @@ const TEMPLATES=[
 {id:'emerald',name:'Emerald Prestige',swatch:'linear-gradient(135deg,#103b35,#2d8a70)',values:{navy:'#103b35',royal:'#2d8a70',red:'#c9a96e',tx:'#103b35',shape:'rounded',hf:'Georgia'}},
 {id:'burgundy',name:'Burgundy Classic',swatch:'linear-gradient(135deg,#4a1426,#9a435e)',values:{navy:'#4a1426',royal:'#9a435e',red:'#792b42',tx:'#4a1426',shape:'rect',hf:'Cambria'}},
 {id:'slate',name:'Slate Professional',swatch:'linear-gradient(135deg,#263445,#718096)',values:{navy:'#263445',royal:'#52677f',red:'#c28d45',tx:'#263445',shape:'rounded',hf:'Arial'}},
-{id:'teal',name:'Teal Modern',swatch:'linear-gradient(135deg,#064e59,#0f7882)',values:{navy:'#064e59',royal:'#0f7882',red:'#d4a95f',tx:'#064e59',shape:'rounded',hf:'Arial'}}
+{id:'teal',name:'Teal Modern',swatch:'linear-gradient(135deg,#064e59,#0f7882)',values:{navy:'#064e59',royal:'#0f7882',red:'#d4a95f',tx:'#064e59',shape:'rounded',hf:'Arial'}},
+{id:'photo',name:'Photo Focus',swatch:'linear-gradient(135deg,#0f2744,#4d8bb8)',values:{navy:'#0f2744',royal:'#4d8bb8',red:'#d5a64a',tx:'#18324d',shape:'rect',hf:'Arial'}},
+{id:'college',name:'Campus Crest',swatch:'linear-gradient(135deg,#173c2e,#a2b86b)',values:{navy:'#173c2e',royal:'#a2b86b',red:'#d8b45b',tx:'#173c2e',shape:'circle',hf:'Georgia'}},
+{id:'press',name:'Press Reporter',swatch:'linear-gradient(135deg,#20252d,#c33d36)',values:{navy:'#20252d',royal:'#c33d36',red:'#c33d36',tx:'#20252d',shape:'rect',hf:'Arial'}},
+{id:'medical',name:'Healthcare Staff',swatch:'linear-gradient(135deg,#075b58,#4ab6a7)',values:{navy:'#075b58',royal:'#4ab6a7',red:'#e4a64b',tx:'#164b49',shape:'rounded',hf:'Arial'}},
+{id:'logistics',name:'Logistics Badge',swatch:'linear-gradient(135deg,#293d59,#d18b38)',values:{navy:'#293d59',royal:'#d18b38',red:'#d18b38',tx:'#293d59',shape:'rect',hf:'Arial'}},
+{id:'playful',name:'Creative Geometry',swatch:'linear-gradient(135deg,#5b3a8a,#e56d79)',values:{navy:'#5b3a8a',royal:'#e56d79',red:'#f0b84a',tx:'#49356b',shape:'rounded',hf:'Georgia'}}
 ];
 function applyTemplate(id){const t=TEMPLATES.find(x=>x.id===id);if(!t)return;S.template=id;Object.assign(S,t.values)}
 const C=[['Staff details','c',[['t','name','Name'],['t','id','ID number'],['t','des','Designation'],['t','val','Valid until']]],
