@@ -8,6 +8,7 @@ function doGet(e) {
   ensureSetup_();
   const cb = e && e.parameter && e.parameter.callback;
   const action = e && e.parameter && e.parameter.action;
+  if (action === 'verify') return verifyPage_(String(e.parameter.token || ''));
   if (action !== 'health') return output_({ ok:false, error:'Use the application interface.' }, cb);
   return output_({ ok:true, app:'GTMC ID Card Maker API', version:APP.version }, cb);
 }
@@ -41,6 +42,8 @@ function route_(r) {
     case 'save': requireSession_(r.token); return save_(r.record || {});
     case 'delete': requireSession_(r.token); return delete_(r.id);
     case 'get': requireSession_(r.token); return get_(r.id);
+    case 'getSettings': requireSession_(r.token); return getSettings_();
+    case 'saveSettings': requireSession_(r.token); return saveSettings_(r.settings || {});
     default: throw new Error('Unknown action.');
   }
 }
@@ -86,7 +89,7 @@ function setupStorage_() {
   if (!ssId) {
     const ss=SpreadsheetApp.create('GTMC Staff ID Card Records');
     const sh=ss.getActiveSheet(); sh.setName(APP.sheet);
-    sh.appendRow(['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At']);
+    sh.appendRow(['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At','Verification Token']);
     sh.setFrozenRows(1); sh.getRange(1,1,1,10).setFontWeight('bold');
     ssId=ss.getId(); p.setProperty('IDCARD_SHEET_ID',ssId);
   }
@@ -99,11 +102,12 @@ function migrateSheetSchema_() {
   if(!id) return;
   const sh=SpreadsheetApp.openById(id).getSheetByName(APP.sheet);
   if(!sh) return;
-  const headers=sh.getRange(1,1,1,Math.max(10,sh.getLastColumn())).getValues()[0];
+  const headers=sh.getRange(1,1,1,Math.max(11,sh.getLastColumn())).getValues()[0];
+  if(headers[10]!=='Verification Token') sh.getRange(1,11).setValue('Verification Token');
   if(headers[2]==='Staff ID') {
     const rows=sh.getDataRange().getValues();
     const migrated=[['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At']];
-    for(let i=1;i<rows.length;i++){const r=rows[i];migrated.push([r[0],r[1],r[3],'',r[4],r[5],r[6],r[7],r[8],r[9]]);}
+    for(let i=1;i<rows.length;i++){const r=rows[i];migrated.push([r[0],r[1],r[3],'',r[4],r[5],r[6],r[7],r[8],r[9],Utilities.getUuid()]);}
     sh.clearContents(); sh.getRange(1,1,migrated.length,10).setValues(migrated);
     sh.setFrozenRows(1); sh.getRange(1,1,1,10).setFontWeight('bold');
   }
@@ -118,7 +122,7 @@ function list_() {
   const sh=store_().sheet, values=sh.getDataRange().getValues();
   return {ok:true,records:values.slice(1).filter(r=>r[0]).map(row_).reverse()};
 }
-function row_(r) { return {id:String(r[0]),name:String(r[1]),designation:String(r[2]),dateIssued:dateValue_(r[3]),dateExpired:dateValue_(r[4]),extra:safeJson_(r[5]),photoUrl:String(r[7]||''),createdAt:String(r[8]||''),updatedAt:String(r[9]||'')}; }
+function row_(r) { return {id:String(r[0]),name:String(r[1]),designation:String(r[2]),dateIssued:dateValue_(r[3]),dateExpired:dateValue_(r[4]),extra:safeJson_(r[5]),photoUrl:String(r[7]||''),createdAt:String(r[8]||''),updatedAt:String(r[9]||''),verificationToken:String(r[10]||'')}; }
 function dateValue_(v) { if(v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd'); return String(v||''); }
 function safeJson_(v) { try{return JSON.parse(v||'[]')}catch(e){return []} }
 function get_(id) {
@@ -136,8 +140,9 @@ function save_(r) {
     const st=store_(), sh=st.sheet, rows=sh.getDataRange().getValues(), now=new Date();
     const id=String(r.id||Utilities.getUuid()), name=String(r.name||'').trim();
     if(!name) throw new Error('Full name is required.');
-    let photoId='', photoUrl='';
-    for(let i=1;i<rows.length;i++) if(String(rows[i][0])===id){photoId=String(rows[i][6]||'');photoUrl=String(rows[i][7]||'');break;}
+    let photoId='', photoUrl='', verificationToken='';
+    for(let i=1;i<rows.length;i++) if(String(rows[i][0])===id){photoId=String(rows[i][6]||'');photoUrl=String(rows[i][7]||'');verificationToken=String(rows[i][10]||'');break;}
+    if(!verificationToken) verificationToken=Utilities.getUuid()+Utilities.getUuid();
     if(r.photoData) {
       const match=String(r.photoData).match(/^data:(image\/(?:png|jpeg|webp));base64,([\s\S]+)$/);
       if(!match) throw new Error('Photo must be PNG, JPG or WEBP.');
@@ -149,11 +154,11 @@ function save_(r) {
       photoId=file.getId(); photoUrl='https://drive.google.com/uc?export=view&id='+photoId;
     }
     const data=[id,name,String(r.designation||''),String(r.dateIssued||''),String(r.dateExpired||''),JSON.stringify(r.extra||[]),photoId,photoUrl,
-      findCreated_(rows,id)||now.toISOString(),now.toISOString()];
+      findCreated_(rows,id)||now.toISOString(),now.toISOString(),verificationToken];
     let found=false;
     for(let i=1;i<rows.length;i++) if(String(rows[i][0])===id){sh.getRange(i+1,1,1,data.length).setValues([data]);found=true;break;}
     if(!found) sh.appendRow(data);
-    return {ok:true,record:{id,name,designation:data[2],dateIssued:data[3],dateExpired:data[4],extra:data[5]?JSON.parse(data[5]):[],photoUrl,createdAt:data[8],updatedAt:data[9]}};
+    return {ok:true,record:{id,name,designation:data[2],dateIssued:data[3],dateExpired:data[4],extra:data[5]?JSON.parse(data[5]):[],photoUrl,createdAt:data[8],updatedAt:data[9],verificationToken}};
   } finally {lock.releaseLock();}
 }
 function findCreated_(rows,id){for(let i=1;i<rows.length;i++)if(String(rows[i][0])===id)return rows[i][8];return '';}
@@ -165,3 +170,11 @@ function delete_(id) {
   }
   throw new Error('Record not found.');
 }
+
+function saveSettings_(s){
+ const p=PropertiesService.getScriptProperties();
+ if(s.signatureData){const m=String(s.signatureData).match(/^data:image\/(?:png|jpeg);base64,([\s\S]+)$/);if(!m)throw new Error('Signature must be PNG or JPG.');const bytes=Utilities.base64Decode(m[1]);if(bytes.length>2*1024*1024)throw new Error('Signature must be 2 MB or smaller.');const old=p.getProperty('IDCARD_SIGNATURE_FILE_ID');const type=String(s.signatureData).match(/^data:(image\/(?:png|jpeg))/)[1];const f=DriveApp.getFolderById(p.getProperty('IDCARD_FOLDER_ID')).createFile(Utilities.newBlob(bytes,type,'gtmc-authorised-signature'));f.setSharing(DriveApp.Access.PRIVATE,DriveApp.Permission.NONE);if(old)try{DriveApp.getFileById(old).setTrashed(true)}catch(e){}p.setProperty('IDCARD_SIGNATURE_FILE_ID',f.getId());}
+ p.setProperty('IDCARD_SIGNATORY',String(s.signatory||''));p.setProperty('IDCARD_SIGNATORY_TITLE',String(s.signatoryTitle||'Principal'));return getSettings_();
+}
+function getSettings_(){const p=PropertiesService.getScriptProperties(),o={ok:true,signatory:p.getProperty('IDCARD_SIGNATORY')||'',signatoryTitle:p.getProperty('IDCARD_SIGNATORY_TITLE')||'Principal',signatureData:''};const id=p.getProperty('IDCARD_SIGNATURE_FILE_ID');if(id)try{const b=DriveApp.getFileById(id).getBlob();o.signatureData='data:'+b.getContentType()+';base64,'+Utilities.base64Encode(b.getBytes())}catch(e){}return o;}
+function verifyPage_(token){const sh=store_().sheet,rows=sh.getDataRange().getValues();let r=null;for(let i=1;i<rows.length;i++)if(token&&String(rows[i][10]||'')===token){r=rows[i];break;}const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));if(!r)return HtmlService.createHtmlOutput('<main style="font:16px Arial;padding:32px"><h2>GTMC ID Card Verification</h2><p>Invalid or unrecognised verification code.</p></main>');const expired=r[4]&&new Date(r[4])<new Date(new Date().toDateString());const status=expired?'EXPIRED':'VALID';return HtmlService.createHtmlOutput('<main style="font:16px Arial;max-width:560px;margin:40px auto;padding:24px;border:1px solid #d8e0eb;border-radius:14px;color:#10284a"><h2 style="color:#0756a8">GREATER TOMORROW MODEL COLLEGE</h2><h3>STAFF ID CARD VERIFICATION</h3><p style="font-weight:bold;color:'+(expired?'#b42318':'#16803c')+'">'+status+'</p><p><b>Name:</b> '+esc(r[1])+'</p><p><b>Designation:</b> '+esc(r[2])+'</p><p><b>Date issued:</b> '+esc(dateValue_(r[3]))+'</p><p><b>Date expired:</b> '+esc(dateValue_(r[4]))+'</p><p>This card record was issued through the GTMC ID Card system.</p></main>').setTitle('GTMC Staff ID Verification');}
