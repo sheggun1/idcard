@@ -428,7 +428,7 @@ async function refreshRecords(){
 }
 async function loadRecord(id){
  const data=await apiCall({action:'get',token:ADMIN_TOKEN,id}),r=data.record;
- Object.assign(S,{recordId:r.id,name:r.name,des:r.designation,issued:r.dateIssued||'',expired:r.dateExpired||'',extra:r.extra||[],photo:r.photoData||'',verificationToken:r.verificationToken||''});
+ Object.assign(S,{recordId:r.id,name:r.name,des:r.designation,issued:SHARED.dateIssued||r.dateIssued||'',expired:SHARED.dateExpired||r.dateExpired||'',extra:r.extra||[],photo:r.photoData||'',verificationToken:r.verificationToken||''});
  buildUI();render();apiStatus('Loaded '+r.name+'.');
 }
 let activeDrag=null;
@@ -453,7 +453,7 @@ if(t.id==='adminLogout'){await apiCall({action:'logout',token:ADMIN_TOKEN});ADMI
 if(t.id==='saveSharedSettings'){const cfg=await apiCall({action:'saveSettings',token:ADMIN_TOKEN,settings:{dateIssued:$('sharedDateIssued').value,dateExpired:$('sharedDateExpired').value}});SHARED.dateIssued=cfg.dateIssued||'';SHARED.dateExpired=cfg.dateExpired||'';if(!S.recordId){S.issued=SHARED.dateIssued;S.expired=SHARED.dateExpired;render()}apiStatus('Shared issue and expiry dates saved. They will apply to every new staff card.');return}
 if(t.id==='saveTemplate'){const name=$('templateName').value.trim();if(!name)throw new Error('Enter a name for this template.');const result=await apiCall({action:'saveTemplate',token:ADMIN_TOKEN,name,design:designSnapshot()});SAVED_TEMPLATES=result.savedTemplates||[];renderSavedTemplates();$('templateName').value='';apiStatus('Template saved to the GTMC template library.');return}
 if(t.id==='saveSignature'){let signatureData='';const f=$('signatureFile')?.files?.[0];if(f){if(f.size>2*1024*1024)throw new Error('Signature image must be 2 MB or smaller.');signatureData=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(f)})}const cfg=await apiCall({action:'saveSettings',token:ADMIN_TOKEN,settings:{signatureData,signatory:$('signatoryName').value,signatoryTitle:$('signatoryTitle').value}});S.signature=cfg.signatureData||S.signature;S.signatory=cfg.signatory||'';S.signatoryTitle=cfg.signatoryTitle||'Principal';render();apiStatus('GTMC signature settings saved.');return}
-if(t.id==='saveRecord'){const d=await apiCall({action:'save',token:ADMIN_TOKEN,record:{id:S.recordId||'',name:S.name,designation:S.des,dateIssued:S.issued,dateExpired:S.expired,extra:S.extra,photoData:S.photo||''}});S.recordId=d.record.id;S.verificationToken=d.record.verificationToken||S.verificationToken;render();await refreshRecords();apiStatus('Saved '+d.record.name+'.');return}
+if(t.id==='saveRecord'){const d=await apiCall({action:'save',token:ADMIN_TOKEN,record:{id:S.recordId||'',name:S.name,designation:S.des,dateIssued:SHARED.dateIssued||S.issued,dateExpired:SHARED.dateExpired||S.expired,extra:S.extra,photoData:S.photo||''}});S.recordId=d.record.id;S.verificationToken=d.record.verificationToken||S.verificationToken;render();await refreshRecords();apiStatus('Saved '+d.record.name+'.');return}
 if(t.dataset.applySaved){applySavedTemplate(t.dataset.applySaved);return}
 if(t.dataset.deleteTemplate){const result=await apiCall({action:'deleteTemplate',token:ADMIN_TOKEN,id:t.dataset.deleteTemplate});SAVED_TEMPLATES=result.savedTemplates||[];renderSavedTemplates();apiStatus('Saved template deleted.');return}
 if(t.dataset.load){await loadRecord(t.dataset.load);return}
