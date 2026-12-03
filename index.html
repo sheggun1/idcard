@@ -27,7 +27,7 @@ button{padding:7px 10px;border:0;border-radius:6px;background:#1b4fbf;color:#fff
 .cp{font:bold 4.8pt sans-serif;color:#5a6b8c;letter-spacing:.15em;text-align:center}
 .nt{font-size:5.3pt;text-align:center;line-height:1.3}.nt b{display:block;color:var(--red);font-size:5.5pt;letter-spacing:.15em}
 .ft{height:4.6mm;flex:none;background:var(--red);color:#fff;font:bold 5.5pt/4.6mm sans-serif;text-align:center;letter-spacing:.3em;position:relative;z-index:1}
-.sec{display:none}.ui[data-tab=c] .sec.c,.ui[data-tab=s] .sec.s{display:block}.tabs{display:flex;gap:4px;margin:10px 0}.tabs button{flex:1;background:#e6ebf7;color:#0b1f4b}.ui[data-tab=c] [data-tab=c],.ui[data-tab=s] [data-tab=s]{background:#0b1f4b;color:#fff}.hint{font-size:12px;color:#5a6b8c;margin:6px 0}input[type=number]{width:200px;padding:5px;border:1px solid #c5cde0;border-radius:5px;font:inherit}
+.sec{display:none}.ui[data-tab=c] .sec.c,.ui[data-tab=s] .sec.s,.ui[data-tab=d] .sec.d{display:block}.tabs{display:flex;gap:4px;margin:10px 0}.tabs button{flex:1;background:#e6ebf7;color:#0b1f4b}.ui[data-tab=c] [data-tab=c],.ui[data-tab=s] [data-tab=s]{background:#0b1f4b;color:#fff}.hint{font-size:12px;color:#5a6b8c;margin:6px 0}input[type=number]{width:200px;padding:5px;border:1px solid #c5cde0;border-radius:5px;font:inherit}
 @page{size:54mm 85.6mm;margin:0}
 @media print{.ui,.cap{display:none}body{display:block;height:auto;background:none}.main{padding:0;display:block;overflow:visible}.pv{zoom:1}.card{box-shadow:none}.pv+.pv{break-before:page}body.pf #bk,body.pb #fr{display:none}}
 /* Professional template gallery */
@@ -357,15 +357,15 @@ function exHTML(){return S.extra.map((e,i)=>`<div class=ex>
 <label>X position (%)<input type=number min=0 max=90 data-ei=${i} data-ef=x value="${Number.isFinite(+e.x)?e.x:8}"></label>
 <label>Y position (%)<input type=number min=0 max=95 data-ei=${i} data-ef=y value="${Number.isFinite(+e.y)?e.y:70}"></label>
 <button class="g remove" data-rm=${i}>Remove section</button></div>`).join('')}
-function buildUI(){$('ui').innerHTML='<h1>Staff ID Card Maker</h1><div class=tabs><button data-tab=c>Card</button><button data-tab=s>Settings</button></div>'+
+function buildUI(){$('ui').innerHTML='<h1>Staff ID Card Maker</h1><div class=tabs><button data-tab=c>Card</button><button data-tab=s>Settings</button><button data-tab=d>Dashboard</button></div>'+
 '<div class="sec c"><h2>Professional templates</h2><div class="template-grid">'+TEMPLATES.map(t=>'<button class="template-option '+(S.template===t.id?'active':'')+'" data-template="'+t.id+'" style="--swatch:'+t.swatch+'">'+t.name+'<small>Apply design</small></button>').join('')+'</div><p class=hint>Choose a starting design, then customise its colours and details below.</p></div>'+
 C.map(([h,t,a],i)=>`<div class="sec ${t}"><h2>${h}</h2>`+a.map(ctl).join('')+(i==0?'<h2>Custom movable sections</h2><p class="drag-hint">Add any field (e.g. Phone Number, Email or Department). Drag its box directly on the card preview to position it. You can also set its front/back side and X/Y position below.</p><div id=ex>'+exHTML()+'</div><button class=g id=add>+ Add movable section</button><label>Photo<input type=file accept="image/*" id=pf></label>':'')+(i==5?'<p id=sz class=hint></p><p class=hint>Height follows the card ratio. PNG/JPG = picture, PDF = print shop, SVG = editable vector for CorelDRAW / Illustrator (File > Import, then Save As .CDR). A .cdr file cannot be made by a web page.</p><button data-dl>Download</button>':'')+'</div>').join('')+
 '<div class="sec c"><h2>Files</h2><label>Replace logo<input type=file accept="image/*" id=lf></label><h2>Download / print</h2><button data-dl>Download file</button><button data-p="">Print both</button><button data-p=pf>Print front</button><button data-p=pb>Print back</button><p class=hint>File type, size and resolution are in the Settings tab.</p></div><div class="sec s"><h2>Reset</h2><button class=g id=rs>Reset all settings</button></div>';$('ui').dataset.tab=window.TAB||'c';
-$('ui').insertAdjacentHTML('beforeend',`<div class="api-panel"><h2>Private staff records</h2>
+$('ui').insertAdjacentHTML('beforeend',`<div class="sec d"><div class="api-panel"><h2>Admin Dashboard — Staff Records</h2><p class="hint">Sign in to save staff details and photographs to your private Google Sheet.</p>
 <label>Apps Script Web App URL</label><input id="apiUrl" type="text" placeholder="Paste your Apps Script /exec URL">
 <div id="authBox"><label>Administrator username</label><input id="adminEmail" type="text" autocomplete="username" value="admin"><label>Password</label><input id="adminPass" type="password" autocomplete="current-password"><button id="adminLogin">Sign in</button></div>
-<div id="recordBox" hidden><label>Date issued<input id="adminDateIssued" type="date"></label><label>Date expired<input id="adminDateExpired" type="date"></label><button id="saveRecord">Save this person</button><button class="g" id="newRecord">New person</button><button class="g" id="refreshRecords">Refresh records</button><button class="g" id="adminLogout">Sign out</button><div id="recordList" class="record-list"></div></div>
-<div id="apiStatus" class="api-status">Records are stored in your private Google Sheet and Drive folder after backend setup.</div></div>`);
+<div id="recordBox" hidden><label>Date issued<input id="adminDateIssued" type="date"></label><label>Date expired<input id="adminDateExpired" type="date"></label><button id="saveRecord">Save to Dashboard</button><button class="g" id="newRecord">New person</button><button class="g" id="refreshRecords">Refresh records</button><button class="g" id="adminLogout">Sign out</button><div id="recordList" class="record-list"></div></div>
+<div id="apiStatus" class="api-status">Records are stored in your private Google Sheet and Drive folder after backend setup.</div></div></div>`);
 $('apiUrl').value=localStorage.getItem('gtmcid_api')||'';$('adminDateIssued').value=S.issued||'';$('adminDateExpired').value=S.expired||'';if(ADMIN_TOKEN){$('authBox').hidden=true;$('recordBox').hidden=false;}}
 const rd=(f,cb)=>{const r=new FileReader;r.onload=()=>cb(r.result);r.readAsDataURL(f)};
 function card(front){const hd=S.hl?(front?28.5:25):(front?17:14),dd=front?15:12;
@@ -384,11 +384,26 @@ try{const o=Object.assign({},S);o.photo='';localStorage.setItem('gtmcid',JSON.st
 
 let ADMIN_TOKEN=sessionStorage.getItem('gtmcid_token')||'';
 const apiStatus=m=>{const el=$('apiStatus');if(el)el.textContent=m};
+let apiRequestPending=null,apiFrame=null,apiRequestTimer=null;
+window.addEventListener('message',event=>{
+ if(!apiFrame||event.source!==apiFrame.contentWindow||!apiRequestPending)return;
+ clearTimeout(apiRequestTimer);const pending=apiRequestPending;apiRequestPending=null;
+ if(event.data&&event.data.ok)pending.resolve(event.data);
+ else pending.reject(new Error(event.data&&event.data.error||'The Apps Script request failed.'));
+});
 async function apiCall(payload){
- const url=$('apiUrl').value.trim();if(!url)throw new Error('Enter your Apps Script Web App URL first.');
+ const url=$('apiUrl').value.trim();if(!url)throw new Error('Paste your Apps Script Web App /exec URL in the Dashboard first.');
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(?:\?.*)?$/.test(url))throw new Error('Use the deployed Google Apps Script Web App URL ending in /exec.');
+ if(apiRequestPending)throw new Error('Another dashboard request is still running. Please wait.');
  localStorage.setItem('gtmcid_api',url);
- const res=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
- const data=await res.json();if(!data.ok)throw new Error(data.error||'Request failed.');return data;
+ if(!apiFrame){apiFrame=document.createElement('iframe');apiFrame.name='idcardAppsScriptBridge';apiFrame.style.display='none';document.body.appendChild(apiFrame);}
+ return await new Promise((resolve,reject)=>{
+  apiRequestPending={resolve,reject};
+  const form=document.createElement('form');form.method='POST';form.action=url+(url.includes('?')?'&':'?')+'callback=parent.postMessage';form.target=apiFrame.name;form.style.display='none';
+  const field=document.createElement('textarea');field.name='payload';field.value=JSON.stringify(payload);form.appendChild(field);document.body.appendChild(form);
+  form.submit();form.remove();
+  apiRequestTimer=setTimeout(()=>{if(apiRequestPending){const p=apiRequestPending;apiRequestPending=null;p.reject(new Error('No response from Apps Script. Check deployment access and authorization.'));}},30000);
+ });
 }
 async function refreshRecords(){
  const data=await apiCall({action:'list',token:ADMIN_TOKEN});
