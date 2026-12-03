@@ -3,7 +3,7 @@
  * Deploy as Web App: Execute as Me; access Anyone.
  * Default administrator is created automatically on first request.
  */
-const APP = { version: '1.0.0', sheet: 'Staff Records', folder: 'GTMC ID Card Photos' };
+const APP = { version: '1.1.0', sheet: 'Staff Records', folder: 'GTMC ID Card Photos' };
 function doGet(e) {
   ensureSetup_();
   const cb = e && e.parameter && e.parameter.callback;
@@ -77,21 +77,21 @@ function login_(r) {
       hash_(String(r.password||''),p.getProperty('IDCARD_ADMIN_SALT')) !== p.getProperty('IDCARD_ADMIN_HASH'))
     throw new Error('Username or password is incorrect.');
   const token=Utilities.getUuid()+Utilities.getUuid();
-  CacheService.getScriptCache().put('idcard_session_'+token,'admin',21600);
-  return {ok:true,token:token,expiresIn:21600};
+  PropertiesService.getScriptProperties().setProperty('IDCARD_SESSION_'+token,String(Date.now()+30*24*60*60*1000));
+  return {ok:true,token:token,expiresIn:30*24*60*60};
 }
 function requireSession_(token) {
-  if (!token || CacheService.getScriptCache().get('idcard_session_'+token)!=='admin')
-    throw new Error('Your session has expired. Please sign in again.');
+  const key='IDCARD_SESSION_'+String(token||''), expiry=Number(PropertiesService.getScriptProperties().getProperty(key)||0);
+  if (!token || !expiry || expiry<Date.now()) { if(token)PropertiesService.getScriptProperties().deleteProperty(key); throw new Error('Your session has expired. Please sign in again.'); }
 }
-function logout_(r) { if(r.token) CacheService.getScriptCache().remove('idcard_session_'+r.token); return {ok:true}; }
+function logout_(r) { if(r.token) PropertiesService.getScriptProperties().deleteProperty('IDCARD_SESSION_'+r.token); return {ok:true}; }
 function setupStorage_() {
   const p=PropertiesService.getScriptProperties();
   let ssId=p.getProperty('IDCARD_SHEET_ID'), folderId=p.getProperty('IDCARD_FOLDER_ID');
   if (!ssId) {
     const ss=SpreadsheetApp.create('GTMC Staff ID Card Records');
     const sh=ss.getActiveSheet(); sh.setName(APP.sheet);
-    sh.appendRow(['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At','Verification Token']);
+    sh.appendRow(['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At','Verification Token','Design JSON']);
     sh.setFrozenRows(1); sh.getRange(1,1,1,11).setFontWeight('bold');
     ssId=ss.getId(); p.setProperty('IDCARD_SHEET_ID',ssId);
   }
@@ -104,13 +104,14 @@ function migrateSheetSchema_() {
   if(!id) return;
   const sh=SpreadsheetApp.openById(id).getSheetByName(APP.sheet);
   if(!sh) return;
-  const headers=sh.getRange(1,1,1,Math.max(11,sh.getLastColumn())).getValues()[0];
+  const headers=sh.getRange(1,1,1,Math.max(12,sh.getLastColumn())).getValues()[0];
   if(headers[10]!=='Verification Token') sh.getRange(1,11).setValue('Verification Token');
+  if(headers[11]!=='Design JSON') sh.getRange(1,12).setValue('Design JSON');
   if(headers[2]==='Staff ID') {
     const rows=sh.getDataRange().getValues();
-    const migrated=[['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At','Verification Token']];
-    for(let i=1;i<rows.length;i++){const r=rows[i];migrated.push([r[0],r[1],r[3],'',r[4],r[5],r[6],r[7],r[8],r[9],Utilities.getUuid()]);}
-    sh.clearContents(); sh.getRange(1,1,migrated.length,11).setValues(migrated);
+    const migrated=[['Record ID','Full Name','Designation','Date Issued','Date Expired','Extra Fields JSON','Photo File ID','Photo URL','Created At','Updated At','Verification Token','Design JSON']];
+    for(let i=1;i<rows.length;i++){const r=rows[i];migrated.push([r[0],r[1],r[3],'',r[4],r[5],r[6],r[7],r[8],r[9],Utilities.getUuid(),r[11]||'{}']);}
+    sh.clearContents(); sh.getRange(1,1,migrated.length,12).setValues(migrated);
     sh.setFrozenRows(1); sh.getRange(1,1,1,11).setFontWeight('bold');
   }
 }
@@ -124,7 +125,7 @@ function list_() {
   const sh=store_().sheet, values=sh.getDataRange().getValues();
   return {ok:true,records:values.slice(1).filter(r=>r[0]).map(row_).reverse()};
 }
-function row_(r) { return {id:String(r[0]),name:String(r[1]),designation:String(r[2]),dateIssued:dateValue_(r[3]),dateExpired:dateValue_(r[4]),extra:safeJson_(r[5]),photoUrl:String(r[7]||''),createdAt:String(r[8]||''),updatedAt:String(r[9]||''),verificationToken:String(r[10]||'')}; }
+function row_(r) { let design={};try{design=JSON.parse(r[11]||'{}')}catch(e){}return {id:String(r[0]),name:String(r[1]),designation:String(r[2]),dateIssued:dateValue_(r[3]),dateExpired:dateValue_(r[4]),extra:safeJson_(r[5]),photoUrl:String(r[7]||''),createdAt:String(r[8]||''),updatedAt:String(r[9]||''),verificationToken:String(r[10]||''),design}; }
 function dateValue_(v) { if(v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd'); return String(v||''); }
 function safeJson_(v) { try{return JSON.parse(v||'[]')}catch(e){return []} }
 function get_(id) {
@@ -156,11 +157,11 @@ function save_(r) {
       photoId=file.getId(); photoUrl='https://drive.google.com/uc?export=view&id='+photoId;
     }
     const data=[id,name,String(r.designation||''),String(r.dateIssued||''),String(r.dateExpired||''),JSON.stringify(r.extra||[]),photoId,photoUrl,
-      findCreated_(rows,id)||now.toISOString(),now.toISOString(),verificationToken];
+      findCreated_(rows,id)||now.toISOString(),now.toISOString(),verificationToken,JSON.stringify(r.design||{})];
     let found=false;
     for(let i=1;i<rows.length;i++) if(String(rows[i][0])===id){sh.getRange(i+1,1,1,data.length).setValues([data]);found=true;break;}
     if(!found) sh.appendRow(data);
-    return {ok:true,record:{id,name,designation:data[2],dateIssued:data[3],dateExpired:data[4],extra:data[5]?JSON.parse(data[5]):[],photoUrl,createdAt:data[8],updatedAt:data[9],verificationToken}};
+    return {ok:true,record:{id,name,designation:data[2],dateIssued:data[3],dateExpired:data[4],extra:data[5]?JSON.parse(data[5]):[],photoUrl,createdAt:data[8],updatedAt:data[9],verificationToken,design:r.design||{}};
   } finally {lock.releaseLock();}
 }
 function findCreated_(rows,id){for(let i=1;i<rows.length;i++)if(String(rows[i][0])===id)return rows[i][8];return '';}
