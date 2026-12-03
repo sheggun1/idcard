@@ -26,6 +26,8 @@ function doPost(e) {
 }
 function output_(obj, callback) {
   const json = JSON.stringify(obj);
+  if (callback === 'parent.postMessage')
+    return ContentService.createTextOutput('parent.postMessage(' + json + ', "*")').setMimeType(ContentService.MimeType.JAVASCRIPT);
   if (callback && /^[A-Za-z_$][\w.$]*$/.test(callback))
     return ContentService.createTextOutput(callback + '(' + json + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
