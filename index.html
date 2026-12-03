@@ -346,7 +346,7 @@ C.map(([h,t,a],i)=>`<div class="sec ${t}"><h2>${h}</h2>`+a.map(ctl).join('')+(i=
 '<div class="sec c"><h2>Files</h2><label>Replace logo<input type=file accept="image/*" id=lf></label><h2>Download / print</h2><button data-dl>Download file</button><button data-p="">Print both</button><button data-p=pf>Print front</button><button data-p=pb>Print back</button><p class=hint>File type, size and resolution are in the Settings tab.</p></div><div class="sec s"><h2>Reset</h2><button class=g id=rs>Reset all settings</button></div>';$('ui').dataset.tab=window.TAB||'c';
 $('ui').insertAdjacentHTML('beforeend',`<div class="api-panel"><h2>Private staff records</h2>
 <label>Apps Script Web App URL</label><input id="apiUrl" type="text" placeholder="Paste your Apps Script /exec URL">
-<div id="authBox"><label>Administrator email</label><input id="adminEmail" type="text" autocomplete="username"><label>Password</label><input id="adminPass" type="password" autocomplete="current-password"><button id="adminLogin">Sign in</button></div>
+<div id="authBox"><label>Administrator username</label><input id="adminEmail" type="text" autocomplete="username" value="admin"><label>Password</label><input id="adminPass" type="password" autocomplete="current-password"><button id="adminLogin">Sign in</button></div>
 <div id="recordBox" hidden><button id="saveRecord">Save this person</button><button class="g" id="newRecord">New person</button><button class="g" id="refreshRecords">Refresh records</button><button class="g" id="adminLogout">Sign out</button><div id="recordList" class="record-list"></div></div>
 <div id="apiStatus" class="api-status">Records are stored in your private Google Sheet and Drive folder after backend setup.</div></div>`);
 $('apiUrl').value=localStorage.getItem('gtmcid_api')||'';if(ADMIN_TOKEN){$('authBox').hidden=true;$('recordBox').hidden=false;}}
@@ -391,7 +391,7 @@ else if(t.id=='lf'&&t.files[0])return rd(t.files[0],v=>{S.logo=v;render()});
 else return;render()});
 document.addEventListener('click',async e=>{const t=e.target.closest('button')||e.target;
 try{
-if(t.id==='adminLogin'){const d=await apiCall({action:'login',email:$('adminEmail').value,password:$('adminPass').value});ADMIN_TOKEN=d.token;sessionStorage.setItem('gtmcid_token',ADMIN_TOKEN);$('authBox').hidden=true;$('recordBox').hidden=false;await refreshRecords();return}
+if(t.id==='adminLogin'){const d=await apiCall({action:'login',username:$('adminEmail').value,password:$('adminPass').value});ADMIN_TOKEN=d.token;sessionStorage.setItem('gtmcid_token',ADMIN_TOKEN);$('authBox').hidden=true;$('recordBox').hidden=false;await refreshRecords();return}
 if(t.id==='newRecord'){S.recordId='';S.name='';S.id='';S.des='';S.val='';S.extra=[];S.photo='';buildUI();render();apiStatus('Ready for a new staff record.');return}
 if(t.id==='refreshRecords'){await refreshRecords();return}
 if(t.id==='adminLogout'){await apiCall({action:'logout',token:ADMIN_TOKEN});ADMIN_TOKEN='';sessionStorage.removeItem('gtmcid_token');$('authBox').hidden=false;$('recordBox').hidden=true;apiStatus('Signed out.');return}
