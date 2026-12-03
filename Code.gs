@@ -12,13 +12,16 @@ function doGet(e) {
   return output_({ ok:true, app:'GTMC ID Card Maker API', version:APP.version }, cb);
 }
 function doPost(e) {
+  const cb = e && e.parameter && e.parameter.callback;
   try {
-    const raw = e && e.postData && e.postData.contents || '{}';
+    // The GitHub Pages frontend posts through a hidden iframe to avoid browser CORS failures.
+    const raw = e && e.parameter && e.parameter.payload ||
+      e && e.postData && e.postData.contents || '{}';
     const req = JSON.parse(raw);
     const result = route_(req);
-    return output_(result);
+    return output_(result, cb);
   } catch (err) {
-    return output_({ ok:false, error:String(err && err.message || err) });
+    return output_({ ok:false, error:String(err && err.message || err) }, cb);
   }
 }
 function output_(obj, callback) {
