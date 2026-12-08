@@ -3,7 +3,7 @@
  * Deploy as Web App: Execute as Me; access Anyone.
  * Default administrator is created automatically on first request.
  */
-const APP = { version: '1.1.0', sheet: 'Staff Records', folder: 'GTMC ID Card Photos' };
+const APP = { version: '1.2.0', sheet: 'Staff Records', folder: 'GTMC ID Card Photos' };
 function doGet(e) {
   ensureSetup_();
   const cb = e && e.parameter && e.parameter.callback;
@@ -130,7 +130,7 @@ function generateCodes_(count) {
   try {
     const sh=store_().sheet, rows=sh.getDataRange().getValues();
     let highest=0;
-    rows.slice(1).forEach(r=>{const m=String(r[0]||'').match(/^GTMC-STAFF-(\\d+)$/);if(m)highest=Math.max(highest,Number(m[1]));});
+    rows.slice(1).forEach(r=>{const m=String(r[0]||'').match(/^GTMC-STAFF-(\d+)$/);if(m)highest=Math.max(highest,Number(m[1]));});
     const now=new Date(), made=[];
     for(let i=0;i<count;i++){
       const code='GTMC-STAFF-'+String(++highest).padStart(4,'0');
@@ -201,7 +201,7 @@ function saveSettings_(s){
  return getSettings_();
 }
 function getSettings_(){const p=PropertiesService.getScriptProperties(),o={ok:true,signatory:p.getProperty('IDCARD_SIGNATORY')||'',signatoryTitle:p.getProperty('IDCARD_SIGNATORY_TITLE')||'Principal',signatureData:'',dateIssued:p.getProperty('IDCARD_DEFAULT_DATE_ISSUED')||'',dateExpired:p.getProperty('IDCARD_DEFAULT_DATE_EXPIRED')||'',savedTemplates:savedTemplates_()};const id=p.getProperty('IDCARD_SIGNATURE_FILE_ID');if(id)try{const b=DriveApp.getFileById(id).getBlob();o.signatureData='data:'+b.getContentType()+';base64,'+Utilities.base64Encode(b.getBytes())}catch(e){}return o;}
-function verifyPage_(token){const sh=store_().sheet,rows=sh.getDataRange().getValues();let r=null;for(let i=1;i<rows.length;i++)if(token&&String(rows[i][10]||'')===token){r=rows[i];break;}const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));if(!r)return HtmlService.createHtmlOutput('<main style="font:16px Arial;padding:32px"><h2>GTMC ID Card Verification</h2><p>Invalid or unrecognised verification code.</p></main>');const today=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd');const expired=r[4]&&dateValue_(r[4])<today;const status=expired?'EXPIRED':'VALID';return HtmlService.createHtmlOutput('<main style="font:16px Arial;max-width:560px;margin:40px auto;padding:24px;border:1px solid #d8e0eb;border-radius:14px;color:#10284a"><h2 style="color:#0756a8">GREATER TOMORROW MODEL COLLEGE</h2><h3>STAFF ID CARD VERIFICATION</h3><p style="font-weight:bold;color:'+(expired?'#b42318':'#16803c')+'">'+status+'</p><p><b>Name:</b> '+esc(r[1])+'</p><p><b>Designation:</b> '+esc(r[2])+'</p><p><b>Date issued:</b> '+esc(dateValue_(r[3]))+'</p><p><b>Date expired:</b> '+esc(dateValue_(r[4]))+'</p><p>This card record was issued through the GTMC ID Card system.</p></main>').setTitle('GTMC Staff ID Verification');}
+function verifyPage_(token){const sh=store_().sheet,rows=sh.getDataRange().getValues();let r=null;for(let i=1;i<rows.length;i++)if(token&&String(rows[i][10]||'')===token){r=rows[i];break;}const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));if(!r)return HtmlService.createHtmlOutput('<main style="font:16px Arial;padding:32px"><h2>GTMC ID Card Verification</h2><p>Invalid or unrecognised verification code.</p></main>');const today=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd');const expired=r[4]&&dateValue_(r[4])<today;const assigned=String(r[1]||'').trim();const status=!assigned?'NOT YET ASSIGNED':expired?'EXPIRED':'VALID';return HtmlService.createHtmlOutput('<main style="font:16px Arial;max-width:560px;margin:40px auto;padding:24px;border:1px solid #d8e0eb;border-radius:14px;color:#10284a"><h2 style="color:#0756a8">GREATER TOMORROW MODEL COLLEGE</h2><h3>STAFF ID CARD VERIFICATION</h3><p style="font-weight:bold;color:'+(!assigned?'#a16207':expired?'#b42318':'#16803c')+'">'+status+'</p><p><b>Name:</b> '+esc(r[1]||'Not yet assigned')+'</p><p><b>Designation:</b> '+esc(r[2])+'</p><p><b>Date issued:</b> '+esc(dateValue_(r[3]))+'</p><p><b>Date expired:</b> '+esc(dateValue_(r[4]))+'</p><p>'+(assigned?'This card record was issued through the GTMC ID Card system.':'This QR code is reserved by Greater Tomorrow Model College but has not yet been assigned to a staff member.')+'</p></main>').setTitle('GTMC Staff ID Verification');}
 
 
 function templateSheet_(){
