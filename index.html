@@ -325,6 +325,27 @@ input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset
 .card .sg{display:flex;align-items:center;justify-content:center;min-height:10mm}
 .card .sg img{max-width:34mm;max-height:9mm;object-fit:contain}
 .ui,.main{visibility:visible}#loginGate{display:none}
+
+/* GTMC reference-inspired diagonal portrait template */
+.card.t-reference{border:0;border-radius:0;background:#fff;color:#102f70;isolation:isolate}
+.card.t-reference .hd{height:37mm!important;position:relative;overflow:visible;background:transparent!important;color:#fff;justify-content:flex-start;padding-top:3mm;z-index:2}
+.card.t-reference .hd:before{content:"";position:absolute;inset:0;background:#102f70;clip-path:polygon(0 0,57% 0,0 100%);height:auto;opacity:1;z-index:0}
+.card.t-reference .hd:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#47d5df,#20a9d2);clip-path:polygon(57% 0,100% 0,100% 10%,27% 100%,0 100%);width:auto;height:auto;border:0;border-radius:0;right:auto;top:auto;z-index:0}
+.card.t-reference .hd .disc{display:none}
+.card.t-reference .hd .sn,.card.t-reference .hd .sub{z-index:3;color:#fff;text-shadow:0 .3mm 1mm #001b4d66}
+.card.t-reference .hd .sn{font-size:6.5pt;max-width:45mm;text-align:center}
+.card.t-reference .hd .sub{font-size:4.2pt}
+.card.t-reference .bd{position:relative;overflow:visible;background:#fff;padding:0 3mm 7mm;gap:1.5mm;align-items:center}
+.card.t-reference .bd:before{content:"";position:absolute;z-index:0;left:0;right:0;top:-1mm;height:8mm;background:#fff;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.card.t-reference .ph{position:absolute;z-index:5;top:-25mm;left:50%;transform:translateX(-50%);width:23mm!important;height:23mm!important;border-radius:50%!important;border:1mm solid #102f70!important;background-color:#fff!important;color:#102f70;box-shadow:0 0 0 .7mm #fff,0 .8mm 2mm #102f7033}
+.card.t-reference .nm{position:relative;z-index:2;margin-top:1mm;font-size:8pt;color:#102f70;letter-spacing:.025em}
+.card.t-reference .pl{position:relative;z-index:2;width:88%;background:#102f70!important;color:#fff;border-radius:1mm;letter-spacing:.1em}
+.card.t-reference .fg{position:relative;z-index:2;grid-template-columns:1fr 1fr;gap:2mm 1mm;margin-top:1mm}
+.card.t-reference .fg small{color:#52708f}
+.card.t-reference .ft{position:absolute;z-index:3;bottom:0;left:0;width:100%;height:8mm;line-height:8mm;background:#102f70!important;text-align:center}
+.card.t-reference .ft:before{content:"";position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(135deg,#42d2dc,#1689c7);clip-path:polygon(0 0,42% 0,0 100%);z-index:-1}
+.card.t-reference .ft{background:#102f70!important}
+.card.t-reference .verify-qr{z-index:4}
 </style></head><body>
 <div class="ui" id="ui"></div>
 <div class="main"><div><div class="cap">FRONT</div><div class="pv" id="fr"></div></div><div><div class="cap">BACK</div><div class="pv" id="bk"></div></div></div>
@@ -353,7 +374,8 @@ const TEMPLATES=[
 {id:'press',name:'Press Reporter',swatch:'linear-gradient(135deg,#20252d,#c33d36)',values:{navy:'#20252d',royal:'#c33d36',red:'#c33d36',tx:'#20252d',shape:'rect',hf:'Arial'}},
 {id:'medical',name:'Healthcare Staff',swatch:'linear-gradient(135deg,#075b58,#4ab6a7)',values:{navy:'#075b58',royal:'#4ab6a7',red:'#e4a64b',tx:'#164b49',shape:'rounded',hf:'Arial'}},
 {id:'logistics',name:'Logistics Badge',swatch:'linear-gradient(135deg,#293d59,#d18b38)',values:{navy:'#293d59',royal:'#d18b38',red:'#d18b38',tx:'#293d59',shape:'rect',hf:'Arial'}},
-{id:'playful',name:'Creative Geometry',swatch:'linear-gradient(135deg,#5b3a8a,#e56d79)',values:{navy:'#5b3a8a',royal:'#e56d79',red:'#f0b84a',tx:'#49356b',shape:'rounded',hf:'Georgia'}}
+{id:'playful',name:'Creative Geometry',swatch:'linear-gradient(135deg,#5b3a8a,#e56d79)',values:{navy:'#5b3a8a',royal:'#e56d79',red:'#f0b84a',tx:'#49356b',shape:'rounded',hf:'Georgia'}},
+{id:'reference',name:'GTMC Diagonal Portrait',swatch:'linear-gradient(135deg,#102f70 0%,#102f70 38%,#42d2dc 39%,#fff 72%)',values:{navy:'#102f70',royal:'#42d2dc',red:'#102f70',tx:'#102f70',shape:'circle',hf:'Arial'}}
 ];
 function applyTemplate(id){const t=TEMPLATES.find(x=>x.id===id);if(!t)return;S.template=id;Object.assign(S,t.values)}
 function applySavedTemplate(id){const t=SAVED_TEMPLATES.find(x=>x.id===id);if(!t)return;Object.assign(S,JSON.parse(JSON.stringify(t.design)));buildUI();render();apiStatus('Loaded template: '+t.name)}
