@@ -26,10 +26,13 @@ function doPost(e) {
   }
 }
 function output_(obj, callback) {
-  const json = JSON.stringify(obj);
-  if (callback === 'parent.postMessage')
-    return ContentService.createTextOutput('parent.postMessage(' + json + ', "*")').setMimeType(ContentService.MimeType.JAVASCRIPT);
-  if (callback && /^[A-Za-z_$][\w.$]*$/.test(callback))
+  const json = JSON.stringify(obj).replace(/</g, '\\u003c');
+  // Send a real HTML document so the hidden iframe executes the postMessage callback.
+  if (callback === 'parent.postMessage') {
+    return HtmlService.createHtmlOutput('<!doctype html><html><body><script>window.parent.postMessage(' + json + ', "*");</script></body></html>')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+  if (callback && /^[A-Za-z_$][\\w.$]*$/.test(callback))
     return ContentService.createTextOutput(callback + '(' + json + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
