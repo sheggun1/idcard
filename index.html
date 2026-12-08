@@ -317,6 +317,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset
 .card.t-repo1 .hd,.card.t-repo2 .hd,.card.t-repo3 .hd,.card.t-repo1 .bd,.card.t-repo2 .bd,.card.t-repo3 .bd,.card.t-repo1 .ft,.card.t-repo2 .ft,.card.t-repo3 .ft{background:transparent!important}
 .verify-qr{position:absolute;right:2mm;bottom:7mm;width:13mm;height:13mm;background:#fff;padding:.6mm;border-radius:1mm;z-index:9}
 .verify-qr img{width:100%;height:100%;display:block}
+.record-row{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #e4eaf2}
+.record-qr{width:64px;height:64px;object-fit:contain;background:#fff;padding:4px;border:1px solid #dce3ec;border-radius:6px;flex:0 0 64px}
+.record-info{min-width:0;flex:1}.record-code{font:700 12px ui-monospace,monospace;color:#0756a8;overflow-wrap:anywhere}
+.record-name{font-weight:700}.record-actions{display:flex;gap:6px;flex-wrap:wrap}
+
 .card .sg{display:flex;align-items:center;justify-content:center;min-height:10mm}
 .card .sg img{max-width:34mm;max-height:9mm;object-fit:contain}
 .ui,.main{visibility:visible}#loginGate{display:none}
@@ -436,7 +441,7 @@ async function apiCallNow(payload){
 }
 async function refreshRecords(){
  const data=await apiCall({action:'list'});
- $('recordList').innerHTML=data.records.map(r=>'<div class="record-row"><span>'+esc(r.name||('Unassigned · '+r.id))+'</span><span><button data-load="'+esc(r.id)+'">Assign / Edit</button><button class="g" data-delete="'+esc(r.id)+'">Delete</button></span></div>').join('')||'<p class="hint">No saved records yet.</p>';
+ $('recordList').innerHTML=data.records.map(r=>{const verify=API_URL+'?action=verify&token='+encodeURIComponent(r.verificationToken||'');const qr='https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(verify);return '<div class="record-row"><img class="record-qr" alt="QR code '+esc(r.id)+'" src="'+qr+'"><div class="record-info"><div class="record-code">'+esc(r.id)+'</div><div class="record-name">'+esc(r.name||'NOT YET ASSIGNED')+'</div><div class="hint">'+esc(r.designation||'Assign staff details later')+'</div><div class="record-actions"><button data-load="'+esc(r.id)+'">Assign / Edit</button><button class="g" data-delete="'+esc(r.id)+'">Delete</button></div></div></div>'}).join('')||'<p class="hint">No saved records yet.</p>';
  apiStatus(data.records.length+' saved staff record(s).');
 }
 async function loadRecord(id){
