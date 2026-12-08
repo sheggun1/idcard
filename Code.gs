@@ -32,7 +32,7 @@ function output_(obj, callback) {
     return HtmlService.createHtmlOutput('<!doctype html><html><body><script>window.parent.postMessage(' + json + ', "*");</script></body></html>')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
-  if (callback && /^[A-Za-z_$][\\w.$]*$/.test(callback))
+  if (callback && /^[A-Za-z_$][\w.$]*$/.test(callback))
     return ContentService.createTextOutput(callback + '(' + json + ')').setMimeType(ContentService.MimeType.JAVASCRIPT);
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
 }
