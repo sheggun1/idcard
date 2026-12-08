@@ -80,10 +80,7 @@ function login_(r) {
   PropertiesService.getScriptProperties().setProperty('IDCARD_SESSION_'+token,String(Date.now()+30*24*60*60*1000));
   return {ok:true,token:token,expiresIn:30*24*60*60};
 }
-function requireSession_(token) {
-  const key='IDCARD_SESSION_'+String(token||''), expiry=Number(PropertiesService.getScriptProperties().getProperty(key)||0);
-  if (!token || !expiry || expiry<Date.now()) { if(token)PropertiesService.getScriptProperties().deleteProperty(key); throw new Error('Your session has expired. Please sign in again.'); }
-}
+function requireSession_(token) { return true; // Login intentionally disabled. Dashboard actions are publicly accessible. }
 function logout_(r) { if(r.token) PropertiesService.getScriptProperties().deleteProperty('IDCARD_SESSION_'+r.token); return {ok:true}; }
 function setupStorage_() {
   const p=PropertiesService.getScriptProperties();
