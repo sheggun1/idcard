@@ -463,7 +463,7 @@ C.map(([h,t,a],i)=>`<div class="sec ${t}"><h2>${h}</h2>`+a.map(ctl).join('')+(i=
 `<div class="sec c"><h2>Files</h2><label>Replace logo<input type=file accept="image/*" id=lf></label><h2>Download / print</h2><button data-dl>Download file</button><button data-p="">Print both</button><button data-p=pf>Print front</button><button data-p=pb>Print back</button><p class=hint>File type, size and resolution are in the Settings tab.</p></div><div class="sec s"><h2>Card dates — apply to everyone</h2><p class=hint>These dates are printed on the front of every staff ID card.</p><label>Date issued<input id="sharedDateIssued" type="date" value="${esc(SHARED.dateIssued)}"></label><label>Date expired<input id="sharedDateExpired" type="date" value="${esc(SHARED.dateExpired)}"></label><h2>Official signature on card</h2><label>Signatory name<input id="signatoryName" type="text" placeholder="Principal&#39;s name" value="${esc(S.signatory||'')}"></label><label>Signatory designation<input id="signatoryTitle" type="text" value="${esc(S.signatoryTitle||'Principal')}"></label><label>Upload signature (PNG/JPG)<input id="signatureFile" type="file" accept="image/png,image/jpeg"></label><p class=hint>Upload the authorised signature image here. It will appear on the back of the card.</p><button id="saveSharedSettings">Save dates and signature settings</button><h2>Verification QR codes</h2><p class=hint>Generate and assign unique staff verification codes in the Dashboard tab. Each code remains linked to its staff record.</p><h2>Reset</h2><button class=g id=rs>Reset all settings</button></div>`;$('ui').dataset.tab=window.TAB||'c';
 $('ui').insertAdjacentHTML('beforeend',`<div class="sec d"><div class="api-panel"><h2>Admin Dashboard — Staff Records</h2><p class="hint">Sign in to save staff details and photographs to your private Google Sheet.</p>
 <p class="hint">Connected to the GTMC Google Apps Script backend.</p>
-<div id="recordBox"><p class="hint">Generate QR codes before entering staff details, then assign each code when you are ready.</p><label>Number of QR codes to generate <input id="codeBatchCount" type="number" min="1" max="100" value="20"></label><button id="generateCodes">Generate unique QR codes</button><button class="g" id="newRecord">New person</button><button class="g" id="refreshRecords">Refresh records</button><div id="recordList" class="record-list"></div></div></div>
+<div id="recordBox"><h2>Load existing staff details</h2><p class="hint">Choose a staff member to load their name, designation and phone number. Add the passport photograph on the Card tab, then save the ID card.</p><label>Select staff name <select id="staffDirectorySelect"><option value="">Loading staff directory...</option></select></label><button class="g" id="loadStaffDirectory" type="button">Load selected staff</button><p class="hint">Generate QR codes before entering staff details, then assign each code when you are ready.</p><label>Number of QR codes to generate <input id="codeBatchCount" type="number" min="1" max="100" value="20"></label><button id="generateCodes">Generate unique QR codes</button><button class="g" id="newRecord">New person</button><button class="g" id="refreshRecords">Refresh records</button><div id="recordList" class="record-list"></div></div></div>
 <div id="apiStatus" class="api-status">Records are stored in your private Google Sheet and Drive folder after backend setup.</div></div></div>`);
 $('recordBox').hidden=false;renderSavedTemplates();}
 const rd=(f,cb)=>{const r=new FileReader;r.onload=()=>cb(r.result);r.readAsDataURL(f)};
@@ -520,6 +520,26 @@ async function apiCallNow(payload){
   },30000);
  });
 }
+
+async function refreshStaffDirectory(){
+ const data=await apiCall({action:'listDirectory'});
+ const select=$('staffDirectorySelect'); if(!select)return;
+ const current=select.value;
+ select.innerHTML='<option value="">Choose a staff member...</option>'+data.staff.map((p,i)=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' — '+esc(p.designation)+'</option>').join('');
+ if(current)select.value=current;
+ apiStatus(data.staff.length+' staff member(s) available in the directory.');
+}
+async function loadDirectoryStaff(){
+ const select=$('staffDirectorySelect'),data=await apiCall({action:'listDirectory'});
+ const staff=data.staff.find(p=>p.id===select.value);
+ if(!staff)throw new Error('Please select a staff member first.');
+ S.recordId=''; S.name=staff.name; S.des=staff.designation; S.phone=staff.phone;
+ S.issued=SHARED.dateIssued||''; S.expired=SHARED.dateExpired||'';
+ S.photo=''; S.verificationToken=''; S.extra=[];
+ window.TAB='c'; buildUI(); render();
+ apiStatus('Loaded '+staff.name+'. Add the passport photograph, then save the staff card.');
+}
+
 async function refreshRecords(){
  const data=await apiCall({action:'list'});
  $('recordList').innerHTML=data.records.map(r=>{const verify=API_URL+'?action=verify&token='+encodeURIComponent(r.verificationToken||'');const qr='https://quickchart.io/qr?text='+encodeURIComponent(verify)+'&size=160&margin=1';return '<div class="record-row"><img class="record-qr" alt="QR code '+esc(r.id)+'" src="'+qr+'"><div class="record-info"><div class="record-code">'+esc(r.id)+'</div><div class="record-name">'+esc(r.name||'NOT YET ASSIGNED')+'</div><div class="hint">'+esc(r.designation||'Assign staff details later')+'</div><div class="record-actions"><button data-load="'+esc(r.id)+'">Assign / Edit</button><button class="g" data-delete="'+esc(r.id)+'">Delete</button></div></div></div>'}).join('')||'<p class="hint">No saved records yet.</p>';
@@ -549,6 +569,7 @@ try{
 if(t.id==='generateCodes'){const count=Math.max(1,Math.min(100,parseInt($('codeBatchCount').value,10)||1));const d=await apiCall({action:'generateCodes',count});await refreshRecords();apiStatus(d.count+' unique QR code(s) generated. Open an unassigned code to add staff details.');return}
 if(t.id==='newRecord'){S.recordId='';S.name='';S.des='';S.issued=SHARED.dateIssued;S.expired=SHARED.dateExpired;S.extra=[];S.photo='';S.verificationToken='';buildUI();render();apiStatus('Ready for a new staff record. Shared issue and expiry dates have been applied.');return}
 if(t.id==='refreshRecords'){await refreshRecords();return}
+if(t.id==='loadStaffDirectory'){await loadDirectoryStaff();return}
 
 if(t.id==='saveSharedSettings'){let signatureData='';const f=$('signatureFile')?.files?.[0];if(f){if(f.size>2*1024*1024)throw new Error('Signature image must be 2 MB or smaller.');signatureData=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(f)})}const cfg=await apiCall({action:'saveSettings',settings:{dateIssued:$('sharedDateIssued').value,dateExpired:$('sharedDateExpired').value,signatory:$('signatoryName').value,signatoryTitle:$('signatoryTitle').value,signatureData}});SHARED.dateIssued=cfg.dateIssued||'';SHARED.dateExpired=cfg.dateExpired||'';S.issued=SHARED.dateIssued;S.expired=SHARED.dateExpired;S.signature=cfg.signatureData||S.signature;S.signatory=cfg.signatory||'';S.signatoryTitle=cfg.signatoryTitle||'Principal';render();apiStatus('Shared dates and signature settings saved. The dates now appear on the ID card.');return}
 
@@ -561,7 +582,7 @@ if(t.dataset.deleteTemplate){const result=await apiCall({action:'deleteTemplate'
 if(t.dataset.load){await loadRecord(t.dataset.load);return}
 if(t.dataset.delete){if(confirm('Permanently delete this staff record and its stored photograph?')){await apiCall({action:'delete',id:t.dataset.delete});await refreshRecords()}return}
 }catch(err){apiStatus(err.message);return}
-if(t.dataset.tab){window.TAB=t.dataset.tab;$('ui').dataset.tab=t.dataset.tab;if(t.dataset.tab==='d'){const box=$('recordList');if(box)box.innerHTML='<p class="hint">Loading saved staff details...</p>';try{await refreshRecords()}catch(err){apiStatus('Could not load saved staff details: '+err.message);if(box)box.innerHTML='<p class="hint">Could not load saved staff details. Check the Apps Script deployment and press Refresh records.</p>'}}return}
+if(t.dataset.tab){window.TAB=t.dataset.tab;$('ui').dataset.tab=t.dataset.tab;if(t.dataset.tab==='d'){const box=$('recordList');if(box)box.innerHTML='<p class="hint">Loading saved staff details...</p>';try{await refreshStaffDirectory();await refreshRecords()}catch(err){apiStatus('Could not load staff directory or saved records: '+err.message);if(box)box.innerHTML='<p class="hint">Could not load saved staff details. Check the Apps Script deployment and press Refresh records.</p>'}}return}
 if(t.dataset.template){applyTemplate(t.dataset.template);buildUI();render();return}
 if(t.dataset.dl!==undefined)return dl();
 if(t.id=='add'){S.extra.push({l:'PHONE NUMBER',v:'080...',x:8,y:70,side:'front'});$('ex').innerHTML=exHTML();render()}
