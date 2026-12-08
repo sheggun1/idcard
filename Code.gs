@@ -45,6 +45,7 @@ function route_(r) {
     case 'logout': return logout_(r);
     case 'generateCodes': requireSession_(r.token); return generateCodes_(r.count);
     case 'list': requireSession_(r.token); return list_();
+    case 'listDirectory': requireSession_(r.token); return listDirectory_();
     case 'save': requireSession_(r.token); return save_(r.record || {});
     case 'delete': requireSession_(r.token); return delete_(r.id);
     case 'get': requireSession_(r.token); return get_(r.id);
@@ -67,6 +68,7 @@ function ensureSetup_() {
     });
   }
   setupStorage_();
+  ensureStaffDirectory_();
 }
 function initializeFirstAdmin() {
   ensureSetup_();
@@ -127,6 +129,42 @@ function store_() {
 function list_() {
   const sh=store_().sheet, values=sh.getDataRange().getValues();
   return {ok:true,records:values.slice(1).filter(r=>r[0]).map(row_).reverse()};
+}
+
+
+/**
+ * Staff directory imported from the school's supplied staff list.
+ * Kept separately from issued ID-card records so choosing a name does not
+ * create or overwrite a card until the operator uploads a passport and saves.
+ */
+const STAFF_DIRECTORY_SEED_ = [[1,"Mr Olowookere Benson Adebayo","Principal","NCE (1983); BSC (1994); M.Ed (2002)","8032158494"],[2,"Mr. Olowa Adeniyi","V.P. Admin","B.A (2004)","7035365643"],[3,"Mr. Fayinka Mathew Olubunmi","V.P Acad","B.Sc (2000)","8066259276"],[4,"Mr. Adebayo Akinlabi Festus","H.O.D (S)","B.Eng (2003)","8035998013"],[5,"Mrs. Olugbenga Omolade Mercy","HOD(C)","HND (2012)","7030671953"],[6,"Mr Ayanwale Victor Segun","Registrar","B.Sc (2017)","8131504306"],[7,"Mr. Ojo Oluwatosin Dayo","TEACHING","B.SC (2014)","7033172464"],[8,"Mr Osuntoyinbo Gabriel Ola","TEACHING","B.A Ed (1998)","8032320643"],[9,"Mrs Daramola Olu Janet","TEACHING","B.ED (2001)","8066255010"],[10,"Mr Fasusi A.J","TEACHING","B.A.Ed (2004)","8060293182"],[11,"Mr Adepoju Kayode Augustine","TEACHING","B.Ed (1995)","8030703415"],[12,"Mr Bolarin C.O","TEACHING","B.A. Ed (1998)","7062961092"],[13,"Mrs. Olatunde Kehinde","TEACHING","B.A","7033812947"],[14,"Mr. Aluko Taiwo","TEACHING","","8066613683"],[15,"Mr Aluko Samuel Oluwafemi","TEACHING","B.Sc (2016)","8037303283"],[16,"Miss Wahab Fatima Mobayomi","TEACHING","HND (2016)","7037570334"],[17,"Mrs. Ajayi Tinuade Deborah","TEACHING","HND (2001)","8136413872"],[18,"Mr. Jimoh Sikiru Abiodun","TEACHING","B.sc (2017)","7069358813"],[19,"Miss Ogunbayo Funmilayo Aminat","TEACHING","HND (2015)","8067750872"],[20,"Miss Ayeni Oluwanifise Ifeoluwa","TEACHING","Bsc. (2017)","8065042625"],[21,"Dania Babawale Ayodeji","TEACHING","B.ED (2020)","8142375898"],[23,"Mrs. Ajayi Opeyemi Sabena","TEACHING","B.SC","7032411529"],[24,"Mrs. Esan Oluyinka Adeola","TEACHING","B.SC (2019)","8134569813"],[25,"Mr Ogunsakin David Omolayo","TEACHING","B.SC 2011","7038102777"],[26,"Mr. Akinyemi Emmanuel Oluwatosin","TEACHING","B.A 2016","8132430773"],[27,"Mr. Falade Joseph","TEACHING","B.SC 2015","8062634266"],[38,"Miss Owolabi Temidayo Funmilayo","TEACHING","B.A 2025","9036674354"],[29,"Miss. Abegunde Precious Oreofe","TEACHING","B.A. 2024","8145020838"],[30,"Mr. Babalola Ayomide Micheal","TEACHING","B.SC 2023","9133083594"],[31,"Mr. Folagbade Omotayo","TEACHING","HND (2015)","7062908754"],[32,"Miss Olaleye Modupe Ayoola","TEACHING","NCE (2008)","8060028353"],[33,"Miss Abiola Bukola Glory","TEACHING","NCE (2020)","8082834924"],[34,"Mr Gabriel Stephen","TEACHING","NCE","8107921611"],[35,"Mr Abolarin Joseph","Bursar","","8062297435"],[36,"Miss Akintola Bukunmi Deborah","Laboratory Attendant","ND (2019)","8140455609"],[37,"Mrs Agbomola Mayowa Glory","Secretary","Diploma","8068723213"],[38,"Mr Ayilala J.O.","Night Guard","","8134507539"],[39,"Miss Gbadebo Wemimo","Nurse","WASSCE 2008","8066242952"],[40,"Mr Amao Jacob Peter","Gardener","","8065163691"],[41,"Mrs Akinwumi Oluwaseun Tosin","Bus Helper","","8066242952"],[42,"Mr Daramola Michael Ajewole","Driver","Trade Test 1","8065819668"],[43,"Mr. Ogidi James Idowu","Technical","ND 2005","8137458814"],[44,"Mr. Falade Temidayo","Day Security","","9076523474"],[45,"Mr. Abolaji Abayomi","Day Security","","8102786023"],[46,"Mrs Oluyemi Bosede","Cleaner","","9157870461"],[47,"Mrs Agboola Mary Titilayo","Cleaner","","8145101796"],[48,"Laisi Bose","Cleaner","","7042404011"],[49,"Mrs. Olaniyan Bola","Cook","","9134232375"],[50,"Mrs Afuye Elizabeth Titilayo","Cook","","8065721350"]];
+function staffDirectorySheet_() {
+  const ss=SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('IDCARD_SHEET_ID'));
+  let sh=ss.getSheetByName('Staff Directory');
+  if(!sh){
+    sh=ss.insertSheet('Staff Directory');
+    sh.appendRow(['Source S/N','Full Name','Designation','Qualification with Date','Telephone Number']);
+    sh.setFrozenRows(1); sh.getRange(1,1,1,5).setFontWeight('bold');
+  }
+  return sh;
+}
+function ensureStaffDirectory_() {
+  const p=PropertiesService.getScriptProperties();
+  if(p.getProperty('IDCARD_STAFF_DIRECTORY_IMPORTED')==='1') return;
+  const sh=staffDirectorySheet_();
+  if(sh.getLastRow()<=1){
+    const rows=STAFF_DIRECTORY_SEED_.map(r=>[r[0],r[1],r[2],r[3],r[4]]);
+    if(rows.length) sh.getRange(2,1,rows.length,5).setValues(rows);
+    sh.autoResizeColumns(1,5);
+  }
+  p.setProperty('IDCARD_STAFF_DIRECTORY_IMPORTED','1');
+}
+function listDirectory_() {
+  const sh=staffDirectorySheet_(), values=sh.getDataRange().getDisplayValues();
+  return {ok:true,staff:values.slice(1).filter(r=>r[1]).map((r,i)=>({
+    id:String(i+1),sourceNumber:String(r[0]||''),name:String(r[1]||''),
+    designation:String(r[2]||''),qualification:String(r[3]||''),phone:String(r[4]||'')
+  }))};
 }
 
 function generateCodes_(count) {
