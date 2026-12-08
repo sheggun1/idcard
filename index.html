@@ -520,7 +520,7 @@ async function apiCallNow(payload){
 }
 async function refreshRecords(){
  const data=await apiCall({action:'list'});
- $('recordList').innerHTML=data.records.map(r=>{const verify=API_URL+'?action=verify&token='+encodeURIComponent(r.verificationToken||'');const qr='https://quickchart.io/qr?text='+encodeURIComponent(verify)+'&size=160&margin=1;return '<div class="record-row"><img class="record-qr" alt="QR code '+esc(r.id)+'" src="'+qr+'"><div class="record-info"><div class="record-code">'+esc(r.id)+'</div><div class="record-name">'+esc(r.name||'NOT YET ASSIGNED')+'</div><div class="hint">'+esc(r.designation||'Assign staff details later')+'</div><div class="record-actions"><button data-load="'+esc(r.id)+'">Assign / Edit</button><button class="g" data-delete="'+esc(r.id)+'">Delete</button></div></div></div>'}).join('')||'<p class="hint">No saved records yet.</p>';
+ $('recordList').innerHTML=data.records.map(r=>{const verify=API_URL+'?action=verify&token='+encodeURIComponent(r.verificationToken||'');const qr='https://quickchart.io/qr?text='+encodeURIComponent(verify)+'&size=160&margin=1';return '<div class="record-row"><img class="record-qr" alt="QR code '+esc(r.id)+'" src="'+qr+'"><div class="record-info"><div class="record-code">'+esc(r.id)+'</div><div class="record-name">'+esc(r.name||'NOT YET ASSIGNED')+'</div><div class="hint">'+esc(r.designation||'Assign staff details later')+'</div><div class="record-actions"><button data-load="'+esc(r.id)+'">Assign / Edit</button><button class="g" data-delete="'+esc(r.id)+'">Delete</button></div></div></div>'}).join('')||'<p class="hint">No saved records yet.</p>';
  apiStatus(data.records.length+' saved staff record(s).');
 }
 async function loadRecord(id){
