@@ -216,6 +216,51 @@ input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset
 .record-list{max-height:180px;overflow:auto}
 .record-row{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px;border-bottom:1px solid #e3e8f3;font-size:11px}
 .record-row button{font-size:10px;padding:4px 6px}
+
+/* Seven classic compositions — each changes the physical card layout. */
+.card.t-classic.layout-arch{border:.6mm solid #d7dfec}
+.card.t-classic.layout-arch .hd{height:31mm!important;border-radius:0 0 50% 50%/0 0 12% 12%;padding-top:2mm}
+.card.t-classic.layout-arch .hd:after{width:31mm;height:31mm;right:auto;left:11mm;top:2mm;border:1mm solid #ffffff24}
+.card.t-classic.layout-arch .disc{border:1mm double #d6b66e;width:16mm!important;height:16mm!important}
+.card.t-classic.layout-arch .ph{width:23mm!important;height:27mm!important;border:1mm solid #d6b66e!important}
+.card.t-classic.layout-arch .bd{padding-top:2mm;background:linear-gradient(#fff,#f6f8fc)}
+.card.t-classic.layout-diagonal .hd{height:25mm!important;align-items:flex-start;text-align:left;padding:3mm 3mm 0 18mm;background:linear-gradient(145deg,#10284a 0 58%,#0756a8 58% 72%,#10284a 72%)!important}
+.card.t-classic.layout-diagonal .disc{position:absolute;left:3mm;top:4mm;width:12mm!important;height:12mm!important}
+.card.t-classic.layout-diagonal .sn,.card.t-classic.layout-diagonal .sub{text-align:left}
+.card.t-classic.layout-diagonal .bd{padding-top:2mm}
+.card.t-classic.layout-diagonal .ph{width:22mm!important;height:27mm!important}
+.card.t-classic.layout-framed{border:1.2mm double #a16207;border-radius:0}
+.card.t-classic.layout-framed:before{content:"";position:absolute;inset:2mm;border:.35mm solid #a16207;z-index:4;pointer-events:none}
+.card.t-classic.layout-framed .hd{height:25mm!important;background:#10284a!important}
+.card.t-classic.layout-framed .hd:before{background:#a16207;height:1.5mm}
+.card.t-classic.layout-framed .disc,.card.t-classic.layout-framed .ph{border:1mm double #a16207}
+.card.t-classic.layout-framed .bd{padding:2mm 4mm 0}
+.card.t-classic.layout-sideband{border-left:4mm solid #0756a8}
+.card.t-classic.layout-sideband .hd{height:22mm!important;align-items:flex-start;text-align:left;padding:2mm 2mm 0 3mm}
+.card.t-classic.layout-sideband .disc{position:absolute;right:2mm;top:4mm;width:11mm!important;height:11mm!important}
+.card.t-classic.layout-sideband .sn,.card.t-classic.layout-sideband .sub{text-align:left;max-width:34mm}
+.card.t-classic.layout-sideband .bd{padding:2mm 2mm 0}
+.card.t-classic.layout-sideband .ph{width:22mm!important;height:26mm!important}
+.card.t-classic.layout-medallion .hd{height:24mm!important;padding-top:1mm}
+.card.t-classic.layout-medallion .disc{width:17mm!important;height:17mm!important;border:1.2mm double #a16207}
+.card.t-classic.layout-medallion .hd:after{width:38mm;height:38mm;right:8mm;top:3mm;border:1mm solid #ffffff24}
+.card.t-classic.layout-medallion .ph{width:23mm!important;height:25mm!important;border-radius:50%!important}
+.card.t-classic.layout-medallion .nm{font-family:Georgia,serif;letter-spacing:.06em}
+.card.t-classic.layout-medallion .pl{width:88%;border-radius:5mm;background:#a16207!important}
+.card.t-classic.layout-ribbon .hd{height:24mm!important;align-items:flex-start;text-align:left;padding:3mm 3mm 0 17mm}
+.card.t-classic.layout-ribbon .disc{position:absolute;left:2mm;top:4mm;width:12mm!important;height:12mm!important}
+.card.t-classic.layout-ribbon .sn,.card.t-classic.layout-ribbon .sub{text-align:left}
+.card.t-classic.layout-ribbon .pl{width:88%;align-self:center;clip-path:polygon(0 0,92% 0,100% 50%,92% 100%,0 100%,5% 50%)}
+.card.t-classic.layout-ribbon .ph{width:22mm!important;height:27mm!important}
+.card.t-classic.layout-landscape .hd{height:19mm!important;flex-direction:row;justify-content:flex-start;text-align:left;padding:2mm 3mm;gap:2mm}
+.card.t-classic.layout-landscape .disc{width:12mm!important;height:12mm!important}
+.card.t-classic.layout-landscape .sn{text-align:left;font-size:7pt}
+.card.t-classic.layout-landscape .sub{position:absolute;left:17mm;bottom:1mm}
+.card.t-classic.layout-landscape .bd{display:grid;grid-template-columns:20mm 1fr;grid-template-rows:auto auto 1fr;gap:1mm;padding:3mm}
+.card.t-classic.layout-landscape .ph{grid-column:1;grid-row:1/3;width:19mm!important;height:25mm!important}
+.card.t-classic.layout-landscape .nm,.card.t-classic.layout-landscape .pl{grid-column:2;text-align:left}
+.card.t-classic.layout-landscape .fg{grid-column:1/3;text-align:left}
+
 /* Custom card fields: draggable, independently positioned content */
 .custom-field{position:absolute;z-index:8;left:8%;top:70%;width:84%;padding:.5mm .7mm;border:1px dashed transparent;border-radius:1mm;text-align:center;background:#ffffffd9;color:var(--tx);font:600 6pt/1.15 Arial,sans-serif;cursor:move;touch-action:none;user-select:none;white-space:normal;overflow-wrap:anywhere}
 .custom-field:active{border-color:#1b4fbf;background:#fff}
@@ -375,11 +420,18 @@ const TEMPLATES=[
 {id:'medical',name:'Healthcare Staff',swatch:'linear-gradient(135deg,#075b58,#4ab6a7)',values:{navy:'#075b58',royal:'#4ab6a7',red:'#e4a64b',tx:'#164b49',shape:'rounded',hf:'Arial'}},
 {id:'logistics',name:'Logistics Badge',swatch:'linear-gradient(135deg,#293d59,#d18b38)',values:{navy:'#293d59',royal:'#d18b38',red:'#d18b38',tx:'#293d59',shape:'rect',hf:'Arial'}},
 {id:'playful',name:'Creative Geometry',swatch:'linear-gradient(135deg,#5b3a8a,#e56d79)',values:{navy:'#5b3a8a',royal:'#e56d79',red:'#f0b84a',tx:'#49356b',shape:'rounded',hf:'Georgia'}},
-{id:'reference',name:'GTMC Diagonal Portrait',swatch:'linear-gradient(135deg,#102f70 0%,#102f70 38%,#42d2dc 39%,#fff 72%)',values:{navy:'#102f70',royal:'#42d2dc',red:'#102f70',tx:'#102f70',shape:'circle',hf:'Arial'}}
+{id:'reference',name:'GTMC Diagonal Portrait',swatch:'linear-gradient(135deg,#102f70 0%,#102f70 38%,#42d2dc 39%,#fff 72%)',values:{navy:'#102f70',royal:'#42d2dc',red:'#102f70',tx:'#102f70',shape:'circle',hf:'Arial'}},
+{id:'builtin-classic-arch',name:'Classic Arch Crest',swatch:'linear-gradient(135deg,#10284a,#0756a8)',values:{template:'classic',layout:'arch',navy:'#10284a',royal:'#0756a8',red:'#9f1239',tx:'#10284a',hf:'serif'}},
+{id:'builtin-classic-diagonal',name:'Classic Diagonal',swatch:'linear-gradient(135deg,#10284a 0 48%,#0756a8 49% 62%,#fff 63%)',values:{template:'classic',layout:'diagonal',navy:'#10284a',royal:'#0756a8',red:'#9f1239',tx:'#10284a',hf:'serif'}},
+{id:'builtin-classic-framed',name:'Classic Framed',swatch:'linear-gradient(135deg,#10284a,#a16207)',values:{template:'classic',layout:'framed',navy:'#10284a',royal:'#a16207',red:'#9f1239',tx:'#10284a',hf:'serif'}},
+{id:'builtin-classic-sideband',name:'Classic Side Band',swatch:'linear-gradient(135deg,#10284a 0 70%,#0756a8 70%)',values:{template:'classic',layout:'sideband',navy:'#10284a',royal:'#0756a8',red:'#9f1239',tx:'#10284a',hf:'serif'}},
+{id:'builtin-classic-medallion',name:'Classic Medallion',swatch:'linear-gradient(135deg,#10284a,#0756a8)',values:{template:'classic',layout:'medallion',navy:'#10284a',royal:'#0756a8',red:'#a16207',tx:'#10284a',hf:'serif'}},
+{id:'builtin-classic-ribbon',name:'Classic Ribbon',swatch:'linear-gradient(135deg,#10284a,#9f1239)',values:{template:'classic',layout:'ribbon',navy:'#10284a',royal:'#0756a8',red:'#9f1239',tx:'#10284a',hf:'serif'}},
+{id:'builtin-classic-landscape',name:'Classic Landscape',swatch:'linear-gradient(135deg,#10284a,#0756a8)',values:{template:'classic',layout:'landscape',navy:'#10284a',royal:'#0756a8',red:'#9f1239',tx:'#10284a',hf:'serif'}}
 ];
 function applyTemplate(id){const t=TEMPLATES.find(x=>x.id===id);if(!t)return;S.template=id;Object.assign(S,t.values)}
 function applySavedTemplate(id){const t=SAVED_TEMPLATES.find(x=>x.id===id);if(!t)return;Object.assign(S,JSON.parse(JSON.stringify(t.design)));buildUI();render();apiStatus('Loaded template: '+t.name)}
-function designSnapshot(){const keys=['template','n1','n2','loc','motto','ft1','ft2','ret','sigc','nh','nt','navy','royal','red','tx','hf','shape','hl','wm','wmo','sm','ssg','snt','extra'];const o={};keys.forEach(k=>o[k]=S[k]);return o}
+function designSnapshot(){const keys=['template','layout','n1','n2','loc','motto','ft1','ft2','ret','sigc','nh','nt','navy','royal','red','tx','hf','shape','hl','wm','wmo','sm','ssg','snt','extra'];const o={};keys.forEach(k=>o[k]=S[k]);return o}
 function renderSavedTemplates(){const el=$('savedTemplateList');if(!el)return;el.innerHTML=SAVED_TEMPLATES.map(t=>'<div class="record-row"><span>'+esc(t.name)+'</span><span><button data-apply-saved="'+esc(t.id)+'">Load</button><button class="g" data-delete-template="'+esc(t.id)+'">Delete</button></span></div>').join('')||'<p class="hint">No custom templates saved yet.</p>'}
 const C=[['Staff details','c',[['t','name','Name'],['t','des','Designation']]],
 ['School','c',[['t','n1','Name line 1'],['t','n2','Name line 2'],['t','loc','Location'],['t','motto','Motto']]],
@@ -421,7 +473,7 @@ b=`<div class=bd><div class=ph style="width:${sq?24:22}mm;height:${sq?24:27}mm;b
 else b=`<div class=bd style="justify-content:space-evenly;padding-top:0"><div class=rs>${esc(S.ret)}</div>${S.ssg?`<div style="width:100%"><div class=sg>${S.signature?`<img src="${S.signature}" alt="Authorised signature">`:''}</div><div class=cp style="margin-top:1mm">${esc(S.signatory||S.sigc)}<br>${esc(S.signatoryTitle||'')}</div></div>`:''}${S.snt?`<div class=nt><b>${esc(S.nh)}</b>${esc(S.nt)}</div>`:''}</div>`;
 const qr=S.verificationToken&&API_URL?`<div class="verify-qr"><img alt="GTMC staff card verification QR code" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(API_URL+'?action=verify&token='+encodeURIComponent(S.verificationToken))}"></div>`:'';
 const custom=(S.extra||[]).map((e,i)=>{if((e.side||'front')!==(front?'front':'back'))return '';const x=Math.max(0,Math.min(90,Number.isFinite(+e.x)?+e.x:8)),y=Math.max(0,Math.min(95,Number.isFinite(+e.y)?+e.y:70));return `<div class="custom-field" data-move="${i}" style="left:${x}%;top:${y}%"><small>${esc(e.l||'')}</small><b>${esc(e.v||'')}</b></div>`}).join('');
-return`<div class="card t-${S.template||'classic'}">${wm}${head}${b}${qr}${custom}<div class=ft>${esc(front?S.ft1:S.ft2)}</div></div>`}
+return`<div class="card t-${S.template||'classic'} layout-${S.layout||'default'}">${wm}${head}${b}${qr}${custom}<div class=ft>${esc(front?S.ft1:S.ft2)}</div></div>`}
 function render(){const s=document.documentElement.style;s.setProperty('--navy',S.navy);s.setProperty('--royal',S.royal);s.setProperty('--red',S.red);s.setProperty('--tx',S.tx);s.setProperty('--hf',`'${S.hf}',Caladea,Carlito,serif`);
 $('fr').innerHTML=card(1);$('bk').innerHTML=card(0);
 const z=$('sz');if(z)z.textContent=`Output: ${S.ow} × ${(S.ow*85.6/54).toFixed(1)} mm = ${Math.round(S.ow/25.4*S.dpi)} × ${Math.round(S.ow*85.6/54/25.4*S.dpi)} px`;
