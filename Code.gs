@@ -14,22 +14,24 @@ function doGet(e) {
 }
 function doPost(e) {
   const cb = e && e.parameter && e.parameter.callback;
+  const bridgeId = e && e.parameter && e.parameter.bridgeId || '';
   try {
     // The GitHub Pages frontend posts through a hidden iframe to avoid browser CORS failures.
     const raw = e && e.parameter && e.parameter.payload ||
       e && e.postData && e.postData.contents || '{}';
     const req = JSON.parse(raw);
     const result = route_(req);
-    return output_(result, cb);
+    return output_(result, cb, bridgeId);
   } catch (err) {
-    return output_({ ok:false, error:String(err && err.message || err) }, cb);
+    return output_({ ok:false, error:String(err && err.message || err) }, cb, bridgeId);
   }
 }
-function output_(obj, callback) {
+function output_(obj, callback, bridgeId) {
   const json = JSON.stringify(obj).replace(/</g, '\\u003c');
-  // Send a real HTML document so the hidden iframe executes the postMessage callback.
-  if (callback === 'parent.postMessage') {
-    return HtmlService.createHtmlOutput('<!doctype html><html><body><script>window.parent.postMessage(' + json + ', "*");</script></body></html>')
+  // Send the response to the top-level GitHub Pages window, even through Google's nested iframe.
+  if (callback === 'parent.postMessage' && bridgeId) {
+    const message = JSON.stringify({__idcardBridge: String(bridgeId), payload: obj}).replace(/</g, '\\u003c');
+    return HtmlService.createHtmlOutput('<!doctype html><html><body><script>window.top.postMessage(' + message + ', "*");</script></body></html>')
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
   }
   if (callback && /^[A-Za-z_$][\w.$]*$/.test(callback))
