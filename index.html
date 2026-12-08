@@ -559,7 +559,7 @@ async function downloadOneRecord(id){
   const r=loaded.record,bl=[];
   bl.push(new Uint8Array(await (await raster(1,'image/jpeg')).arrayBuffer()));
   bl.push(new Uint8Array(await (await raster(0,'image/jpeg')).arrayBuffer()));
-  const name=(r.name||r.id||'staff').replace(/[^\\w-]+/g,'_');
+  const name=(r.name||r.id||'staff').replace(/[^\w-]+/g,'_');
   save(pdf(bl,pxW(),pxH(),S.ow*72/25.4,S.ow*CH/CW*72/25.4),name+'_ID_Card.pdf');
   apiStatus('Downloaded ID card for '+(r.name||r.id)+'.');
  }finally{if(prior){S=prior;render()}}
