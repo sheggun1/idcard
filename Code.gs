@@ -38,6 +38,7 @@ function route_(r) {
   switch (r.action) {
     case 'login': return login_(r);
     case 'logout': return logout_(r);
+    case 'generateCodes': requireSession_(r.token); return generateCodes_(r.count);
     case 'list': requireSession_(r.token); return list_();
     case 'save': requireSession_(r.token); return save_(r.record || {});
     case 'delete': requireSession_(r.token); return delete_(r.id);
@@ -122,6 +123,25 @@ function list_() {
   const sh=store_().sheet, values=sh.getDataRange().getValues();
   return {ok:true,records:values.slice(1).filter(r=>r[0]).map(row_).reverse()};
 }
+
+function generateCodes_(count) {
+  count=Math.max(1,Math.min(100,Math.floor(Number(count)||1)));
+  const lock=LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const sh=store_().sheet, rows=sh.getDataRange().getValues();
+    let highest=0;
+    rows.slice(1).forEach(r=>{const m=String(r[0]||'').match(/^GTMC-STAFF-(\\d+)$/);if(m)highest=Math.max(highest,Number(m[1]));});
+    const now=new Date(), made=[];
+    for(let i=0;i<count;i++){
+      const code='GTMC-STAFF-'+String(++highest).padStart(4,'0');
+      const token=Utilities.getUuid()+Utilities.getUuid();
+      sh.appendRow([code,'','','','',JSON.stringify([]),'','',now.toISOString(),now.toISOString(),token,'{}']);
+      made.push({id:code,verificationToken:token,name:''});
+    }
+    return {ok:true,count:made.length,records:made};
+  } finally { lock.releaseLock(); }
+}
+
 function row_(r) { let design={};try{design=JSON.parse(r[11]||'{}')}catch(e){}return {id:String(r[0]),name:String(r[1]),designation:String(r[2]),dateIssued:dateValue_(r[3]),dateExpired:dateValue_(r[4]),extra:safeJson_(r[5]),photoUrl:String(r[7]||''),createdAt:String(r[8]||''),updatedAt:String(r[9]||''),verificationToken:String(r[10]||''),design}; }
 function dateValue_(v) { if(v instanceof Date) return Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd'); return String(v||''); }
 function safeJson_(v) { try{return JSON.parse(v||'[]')}catch(e){return []} }
