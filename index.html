@@ -488,10 +488,11 @@ const apiStatus=m=>{const el=$('apiStatus');if(el)el.textContent=m};
 let apiRequestPending=null,apiFrame=null,apiRequestTimer=null;
 let apiQueue=Promise.resolve();
 window.addEventListener('message',event=>{
- if(!apiFrame||event.source!==apiFrame.contentWindow||!apiRequestPending)return;
+ const message=event.data;
+ if(!apiRequestPending||!message||message.__idcardBridge!==apiRequestPending.bridgeId)return;
  clearTimeout(apiRequestTimer);const pending=apiRequestPending;apiRequestPending=null;
- if(event.data&&event.data.ok)pending.resolve(event.data);
- else pending.reject(new Error(event.data&&event.data.error||'The Apps Script request failed.'));
+ if(message.payload&&message.payload.ok)pending.resolve(message.payload);
+ else pending.reject(new Error(message.payload&&message.payload.error||'The Apps Script request failed.'));
 });
 function apiCall(payload){
  // Serialize dashboard calls so login, settings and record refreshes cannot collide.
@@ -504,8 +505,9 @@ async function apiCallNow(payload){
  localStorage.setItem('gtmcid_api',API_URL);
  if(!apiFrame){apiFrame=document.createElement('iframe');apiFrame.name='idcardAppsScriptBridge';apiFrame.style.display='none';document.body.appendChild(apiFrame);}
  return await new Promise((resolve,reject)=>{
-  apiRequestPending={resolve,reject};
-  const form=document.createElement('form');form.method='POST';form.action=url+(url.includes('?')?'&':'?')+'callback=parent.postMessage';form.target=apiFrame.name;form.style.display='none';
+  const bridgeId='idcard-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+  apiRequestPending={resolve,reject,bridgeId};
+  const form=document.createElement('form');form.method='POST';form.action=url+(url.includes('?')?'&':'?')+'callback=parent.postMessage&bridgeId='+encodeURIComponent(bridgeId);form.target=apiFrame.name;form.style.display='none';
   const field=document.createElement('textarea');field.name='payload';field.value=JSON.stringify(payload);form.appendChild(field);document.body.appendChild(form);
   form.submit();form.remove();
   apiRequestTimer=setTimeout(()=>{
