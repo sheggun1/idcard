@@ -81,7 +81,7 @@ function login_(r) {
   PropertiesService.getScriptProperties().setProperty('IDCARD_SESSION_'+token,String(Date.now()+30*24*60*60*1000));
   return {ok:true,token:token,expiresIn:30*24*60*60};
 }
-function requireSession_(token) { return true; // Login intentionally disabled. Dashboard actions are publicly accessible. }
+function requireSession_(token) { return true; } // Login intentionally disabled; dashboard actions are publicly accessible.
 function logout_(r) { if(r.token) PropertiesService.getScriptProperties().deleteProperty('IDCARD_SESSION_'+r.token); return {ok:true}; }
 function setupStorage_() {
   const p=PropertiesService.getScriptProperties();
