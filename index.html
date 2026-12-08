@@ -360,8 +360,10 @@ input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset
 .card.t-repo2{background-image:url('https://raw.githubusercontent.com/sheggun1/idcard/main/images%20(1).jfif')}
 .card.t-repo3{background-image:url('https://raw.githubusercontent.com/sheggun1/idcard/main/images%20(2).jfif')}
 .card.t-repo1 .hd,.card.t-repo2 .hd,.card.t-repo3 .hd,.card.t-repo1 .bd,.card.t-repo2 .bd,.card.t-repo3 .bd,.card.t-repo1 .ft,.card.t-repo2 .ft,.card.t-repo3 .ft{background:transparent!important}
-.verify-qr{position:absolute;right:2mm;bottom:7mm;width:13mm;height:13mm;background:#fff;padding:.6mm;border-radius:1mm;z-index:9}
-.verify-qr img{width:100%;height:100%;display:block}
+.verify-qr{position:absolute;right:2mm;bottom:7mm;width:17mm;height:17mm;box-sizing:border-box;background:#fff;padding:1mm;border: .25mm solid #102f70;border-radius:1mm;z-index:30;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.verify-qr img{width:100%;height:100%;display:block;object-fit:contain}
+.verify-qr.pending{font:700 4pt/1.15 Arial,sans-serif;color:#102f70;text-align:center;padding:1.5mm}
+.card.t-reference .verify-qr{z-index:30;right:2mm;bottom:7mm}
 .record-row{display:flex;align-items:center;gap:12px;padding:10px;border-bottom:1px solid #e4eaf2}
 .record-qr{width:64px;height:64px;object-fit:contain;background:#fff;padding:4px;border:1px solid #dce3ec;border-radius:6px;flex:0 0 64px}
 .record-info{min-width:0;flex:1}.record-code{font:700 12px ui-monospace,monospace;color:#0756a8;overflow-wrap:anywhere}
@@ -471,7 +473,8 @@ let b;
 if(front){const sq=S.shape=='circle',f=[['DATE ISSUED',S.issued||'—'],['DATE EXPIRED',S.expired||'—']];
 b=`<div class=bd><div class=ph style="width:${sq?24:22}mm;height:${sq?24:27}mm;border-radius:${sq?'50%':S.shape=='rounded'?'2mm':'0'};${S.photo?`background-image:url(${S.photo})`:''}">${S.photo?'':'PHOTO'}</div><div class=nm>${esc(S.name)}</div><div class=pl>${esc(S.des)}</div>${f.length?'<div class=fg>'+f.map(x=>`<div><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join('')+'</div>':''}</div>`}
 else b=`<div class=bd style="justify-content:space-evenly;padding-top:0"><div class=rs>${esc(S.ret)}</div>${S.ssg?`<div style="width:100%"><div class=sg>${S.signature?`<img src="${S.signature}" alt="Authorised signature">`:''}</div><div class=cp style="margin-top:1mm">${esc(S.signatory||S.sigc)}<br>${esc(S.signatoryTitle||'')}</div></div>`:''}${S.snt?`<div class=nt><b>${esc(S.nh)}</b>${esc(S.nt)}</div>`:''}</div>`;
-const qr=S.verificationToken&&API_URL?`<div class="verify-qr"><img alt="GTMC staff card verification QR code" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(API_URL+'?action=verify&token='+encodeURIComponent(S.verificationToken))}"></div>`:'';
+const verifyUrl=S.verificationToken&&API_URL?API_URL+'?action=verify&token='+encodeURIComponent(S.verificationToken):'';
+const qr=verifyUrl?`<div class="verify-qr"><img alt="Scan to verify this staff ID card" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(verifyUrl)}"></div>`:`<div class="verify-qr pending">SAVE CARD<br>TO GENERATE<br>QR CODE</div>`;
 const custom=(S.extra||[]).map((e,i)=>{if((e.side||'front')!==(front?'front':'back'))return '';const x=Math.max(0,Math.min(90,Number.isFinite(+e.x)?+e.x:8)),y=Math.max(0,Math.min(95,Number.isFinite(+e.y)?+e.y:70));return `<div class="custom-field" data-move="${i}" style="left:${x}%;top:${y}%"><small>${esc(e.l||'')}</small><b>${esc(e.v||'')}</b></div>`}).join('');
 return`<div class="card t-${S.template||'classic'} layout-${S.layout||'default'}">${wm}${head}${b}${qr}${custom}<div class=ft>${esc(front?S.ft1:S.ft2)}</div></div>`}
 function render(){const s=document.documentElement.style;s.setProperty('--navy',S.navy);s.setProperty('--royal',S.royal);s.setProperty('--red',S.red);s.setProperty('--tx',S.tx);s.setProperty('--hf',`'${S.hf}',Caladea,Carlito,serif`);
