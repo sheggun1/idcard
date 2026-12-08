@@ -559,7 +559,7 @@ if(t.dataset.deleteTemplate){const result=await apiCall({action:'deleteTemplate'
 if(t.dataset.load){await loadRecord(t.dataset.load);return}
 if(t.dataset.delete){if(confirm('Permanently delete this staff record and its stored photograph?')){await apiCall({action:'delete',id:t.dataset.delete});await refreshRecords()}return}
 }catch(err){apiStatus(err.message);return}
-if(t.dataset.tab){window.TAB=t.dataset.tab;$('ui').dataset.tab=t.dataset.tab;return}
+if(t.dataset.tab){window.TAB=t.dataset.tab;$('ui').dataset.tab=t.dataset.tab;if(t.dataset.tab==='d'){const box=$('recordList');if(box)box.innerHTML='<p class="hint">Loading saved staff details...</p>';try{await refreshRecords()}catch(err){apiStatus('Could not load saved staff details: '+err.message);if(box)box.innerHTML='<p class="hint">Could not load saved staff details. Check the Apps Script deployment and press Refresh records.</p>'}}return}
 if(t.dataset.template){applyTemplate(t.dataset.template);buildUI();render();return}
 if(t.dataset.dl!==undefined)return dl();
 if(t.id=='add'){S.extra.push({l:'PHONE NUMBER',v:'080...',x:8,y:70,side:'front'});$('ex').innerHTML=exHTML();render()}
