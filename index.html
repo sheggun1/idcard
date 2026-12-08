@@ -319,9 +319,9 @@ input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset
 .verify-qr img{width:100%;height:100%;display:block}
 .card .sg{display:flex;align-items:center;justify-content:center;min-height:10mm}
 .card .sg img{max-width:34mm;max-height:9mm;object-fit:contain}
-#loginGate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#071a3b,#164b91)}#loginGate .login-card{width:min(390px,100%);background:#fff;border-radius:16px;padding:28px;box-shadow:0 18px 60px #0004;color:#10284a}#loginGate h1{margin:0 0 8px;font-size:23px}#loginGate p{color:#60758a}#loginGate label{display:block;margin:14px 0 5px}#loginGate input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;font:inherit}#loginGate button{width:100%;padding:12px;margin-top:16px;font-weight:700}#loginGate .login-error{color:#b42318;min-height:18px;font-size:12px}.ui,.main{visibility:hidden}body.authenticated #loginGate{display:none}body.authenticated .ui,body.authenticated .main{visibility:visible}
+.ui,.main{visibility:visible}#loginGate{display:none}
 </style></head><body>
-<div id="loginGate"><div class="login-card"><h1>GTMC Staff ID Card Maker</h1><p>Administrator sign-in is required to continue.</p><label>Username</label><input id="gateUser" autocomplete="username" value="admin"><label>Password</label><input id="gatePass" type="password" autocomplete="current-password"><button id="gateLogin">Sign in</button><div class="login-error" id="gateError"></div></div></div>
+</div>
 <div class="ui" id="ui"></div>
 <div class="main"><div><div class="cap">FRONT</div><div class="pv" id="fr"></div></div><div><div class="cap">BACK</div><div class="pv" id="bk"></div></div></div>
 <script>
@@ -382,10 +382,9 @@ C.map(([h,t,a],i)=>`<div class="sec ${t}"><h2>${h}</h2>`+a.map(ctl).join('')+(i=
 `<div class="sec c"><h2>Files</h2><label>Replace logo<input type=file accept="image/*" id=lf></label><h2>Download / print</h2><button data-dl>Download file</button><button data-p="">Print both</button><button data-p=pf>Print front</button><button data-p=pb>Print back</button><p class=hint>File type, size and resolution are in the Settings tab.</p></div><div class="sec s"><h2>Card dates — apply to everyone</h2><p class=hint>These dates are printed on the front of every staff ID card.</p><label>Date issued<input id="sharedDateIssued" type="date" value="${esc(SHARED.dateIssued)}"></label><label>Date expired<input id="sharedDateExpired" type="date" value="${esc(SHARED.dateExpired)}"></label><h2>Official signature on card</h2><label>Signatory name<input id="signatoryName" type="text" placeholder="Principal&#39;s name" value="${esc(S.signatory||'')}"></label><label>Signatory designation<input id="signatoryTitle" type="text" value="${esc(S.signatoryTitle||'Principal')}"></label><label>Upload signature (PNG/JPG)<input id="signatureFile" type="file" accept="image/png,image/jpeg"></label><p class=hint>Upload the authorised signature image here. It will appear on the back of the card.</p><button id="saveSharedSettings">Save dates and signature settings</button><h2>Administrator login details</h2><p class=hint>Administrator credentials are managed by the connected Apps Script backend. This GitHub Pages frontend does not change login credentials. No backend changes have been made.</p><h2>Reset</h2><button class=g id=rs>Reset all settings</button></div>`;$('ui').dataset.tab=window.TAB||'c';
 $('ui').insertAdjacentHTML('beforeend',`<div class="sec d"><div class="api-panel"><h2>Admin Dashboard — Staff Records</h2><p class="hint">Sign in to save staff details and photographs to your private Google Sheet.</p>
 <p class="hint">Connected to the GTMC Google Apps Script backend.</p>
-<div id="authBox"><label>Administrator username</label><input id="adminEmail" type="text" autocomplete="username" value="admin"><label>Password</label><input id="adminPass" type="password" autocomplete="current-password"><button id="adminLogin">Sign in</button></div>
-<div id="recordBox" hidden><p class="hint">Use the Card tab to save the current staff card. Use Settings to set shared card dates and upload the official signature.</p><button class="g" id="newRecord">New person</button><button class="g" id="refreshRecords">Refresh records</button><button class="g" id="adminLogout">Sign out</button><div id="recordList" class="record-list"></div></div>
+<div id="recordBox"><p class="hint">No sign-in required. Save staff cards here; each saved staff member receives a unique QR verification code automatically.</p><button class="g" id="newRecord">New person</button><button class="g" id="refreshRecords">Refresh records</button><div id="recordList" class="record-list"></div></div></div>
 <div id="apiStatus" class="api-status">Records are stored in your private Google Sheet and Drive folder after backend setup.</div></div></div>`);
-if(ADMIN_TOKEN){$('authBox').hidden=true;$('recordBox').hidden=false;}renderSavedTemplates();}
+$('recordBox').hidden=false;renderSavedTemplates();}
 const rd=(f,cb)=>{const r=new FileReader;r.onload=()=>cb(r.result);r.readAsDataURL(f)};
 function card(front){const hd=S.hl?(front?28.5:25):(front?17:14),dd=front?15:12;
 const head=`<div class=hd style="height:${hd}mm">${S.hl?`<div class=disc style="width:${dd}mm;height:${dd}mm"><img src="${S.logo}"></div>`:''}<div class=sn>${esc(S.n1)}\n${esc(S.n2)}</div><div class=sub>${esc(S.loc)}${S.sm&&S.motto?'  |  '+esc(S.motto):''}</div></div>`;
@@ -401,7 +400,7 @@ $('fr').innerHTML=card(1);$('bk').innerHTML=card(0);
 const z=$('sz');if(z)z.textContent=`Output: ${S.ow} × ${(S.ow*85.6/54).toFixed(1)} mm = ${Math.round(S.ow/25.4*S.dpi)} × ${Math.round(S.ow*85.6/54/25.4*S.dpi)} px`;
 try{const o=Object.assign({},S);o.photo='';o.signature='';localStorage.setItem('gtmcid',JSON.stringify(o))}catch(e){}}
 
-let ADMIN_TOKEN=localStorage.getItem('gtmcid_token')||'';
+let ADMIN_TOKEN='';
 const apiStatus=m=>{const el=$('apiStatus');if(el)el.textContent=m};
 let apiRequestPending=null,apiFrame=null,apiRequestTimer=null;
 let apiQueue=Promise.resolve();
@@ -437,12 +436,12 @@ async function apiCallNow(payload){
  });
 }
 async function refreshRecords(){
- const data=await apiCall({action:'list',token:ADMIN_TOKEN});
+ const data=await apiCall({action:'list'});
  $('recordList').innerHTML=data.records.map(r=>'<div class="record-row"><span>'+esc(r.name)+'</span><span><button data-load="'+esc(r.id)+'">Edit</button><button class="g" data-delete="'+esc(r.id)+'">Delete</button></span></div>').join('')||'<p class="hint">No saved records yet.</p>';
  apiStatus(data.records.length+' saved staff record(s).');
 }
 async function loadRecord(id){
- const data=await apiCall({action:'get',token:ADMIN_TOKEN,id}),r=data.record;
+ const data=await apiCall({action:'get',id}),r=data.record;
  if(r.design&&typeof r.design==='object')Object.assign(S,r.design);Object.assign(S,{recordId:r.id,name:r.name,des:r.designation,issued:r.dateIssued||'',expired:r.dateExpired||'',extra:r.extra||[],photo:r.photoData||'',verificationToken:r.verificationToken||''});
  buildUI();render();apiStatus('Loaded '+r.name+'.');
 }
@@ -461,20 +460,20 @@ else if(t.id=='lf'&&t.files[0])return rd(t.files[0],v=>{S.logo=v;render()});
 else return;render()});
 document.addEventListener('click',async e=>{const t=e.target.closest('button')||e.target;
 try{
-if(t.id==='gateLogin'||t.id==='adminLogin'){const d=await apiCall({action:'login',username:t.id==='gateLogin'?$('gateUser').value:$('adminEmail').value,password:t.id==='gateLogin'?$('gatePass').value:$('adminPass').value});ADMIN_TOKEN=d.token;localStorage.setItem('gtmcid_token',ADMIN_TOKEN);document.body.classList.add('authenticated');$('authBox').hidden=true;$('recordBox').hidden=false;const cfg=await apiCall({action:'getSettings',token:ADMIN_TOKEN});S.signature=cfg.signatureData||'';S.signatory=cfg.signatory||'';S.signatoryTitle=cfg.signatoryTitle||'Principal';SHARED.dateIssued=cfg.dateIssued||'';SHARED.dateExpired=cfg.dateExpired||'';SAVED_TEMPLATES=cfg.savedTemplates||[];if(!S.recordId){S.issued=SHARED.dateIssued;S.expired=SHARED.dateExpired}buildUI();render();await refreshRecords();return}
+
 if(t.id==='newRecord'){S.recordId='';S.name='';S.des='';S.issued=SHARED.dateIssued;S.expired=SHARED.dateExpired;S.extra=[];S.photo='';S.verificationToken='';buildUI();render();apiStatus('Ready for a new staff record. Shared issue and expiry dates have been applied.');return}
 if(t.id==='refreshRecords'){await refreshRecords();return}
-if(t.id==='adminLogout'){await apiCall({action:'logout',token:ADMIN_TOKEN});ADMIN_TOKEN='';localStorage.removeItem('gtmcid_token');document.body.classList.remove('authenticated');$('authBox').hidden=false;$('recordBox').hidden=true;apiStatus('Signed out.');return}
-if(t.id==='saveSharedSettings'){let signatureData='';const f=$('signatureFile')?.files?.[0];if(f){if(f.size>2*1024*1024)throw new Error('Signature image must be 2 MB or smaller.');signatureData=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(f)})}const cfg=await apiCall({action:'saveSettings',token:ADMIN_TOKEN,settings:{dateIssued:$('sharedDateIssued').value,dateExpired:$('sharedDateExpired').value,signatory:$('signatoryName').value,signatoryTitle:$('signatoryTitle').value,signatureData}});SHARED.dateIssued=cfg.dateIssued||'';SHARED.dateExpired=cfg.dateExpired||'';S.issued=SHARED.dateIssued;S.expired=SHARED.dateExpired;S.signature=cfg.signatureData||S.signature;S.signatory=cfg.signatory||'';S.signatoryTitle=cfg.signatoryTitle||'Principal';render();apiStatus('Shared dates and signature settings saved. The dates now appear on the ID card.');return}
 
-if(t.id==='saveTemplate'){const name=$('templateName').value.trim();if(!name)throw new Error('Enter a name for this template.');const result=await apiCall({action:'saveTemplate',token:ADMIN_TOKEN,name,design:designSnapshot()});SAVED_TEMPLATES=result.savedTemplates||[];renderSavedTemplates();$('templateName').value='';apiStatus('Template saved to the GTMC template library.');return}
+if(t.id==='saveSharedSettings'){let signatureData='';const f=$('signatureFile')?.files?.[0];if(f){if(f.size>2*1024*1024)throw new Error('Signature image must be 2 MB or smaller.');signatureData=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(f)})}const cfg=await apiCall({action:'saveSettings',settings:{dateIssued:$('sharedDateIssued').value,dateExpired:$('sharedDateExpired').value,signatory:$('signatoryName').value,signatoryTitle:$('signatoryTitle').value,signatureData}});SHARED.dateIssued=cfg.dateIssued||'';SHARED.dateExpired=cfg.dateExpired||'';S.issued=SHARED.dateIssued;S.expired=SHARED.dateExpired;S.signature=cfg.signatureData||S.signature;S.signatory=cfg.signatory||'';S.signatoryTitle=cfg.signatoryTitle||'Principal';render();apiStatus('Shared dates and signature settings saved. The dates now appear on the ID card.');return}
 
-if(t.id==='saveRecord'){const d=await apiCall({action:'save',token:ADMIN_TOKEN,record:{id:S.recordId||'',name:S.name,designation:S.des,dateIssued:SHARED.dateIssued||S.issued,dateExpired:SHARED.dateExpired||S.expired,extra:S.extra,photoData:S.photo||'',design:(()=>{const x=Object.assign({},S);delete x.photo;delete x.signature;return x})()}});S.recordId=d.record.id;S.verificationToken=d.record.verificationToken||S.verificationToken;render();await refreshRecords();apiStatus('Saved '+d.record.name+'.');return}
+if(t.id==='saveTemplate'){const name=$('templateName').value.trim();if(!name)throw new Error('Enter a name for this template.');const result=await apiCall({action:'saveTemplate',name,design:designSnapshot()});SAVED_TEMPLATES=result.savedTemplates||[];renderSavedTemplates();$('templateName').value='';apiStatus('Template saved to the GTMC template library.');return}
+
+if(t.id==='saveRecord'){const d=await apiCall({action:'save',record:{id:S.recordId||'',name:S.name,designation:S.des,dateIssued:SHARED.dateIssued||S.issued,dateExpired:SHARED.dateExpired||S.expired,extra:S.extra,photoData:S.photo||'',design:(()=>{const x=Object.assign({},S);delete x.photo;delete x.signature;return x})()}});S.recordId=d.record.id;S.verificationToken=d.record.verificationToken||S.verificationToken;render();await refreshRecords();apiStatus('Saved '+d.record.name+'.');return}
 if(t.dataset.applySaved){applySavedTemplate(t.dataset.applySaved);return}
-if(t.dataset.deleteTemplate){const result=await apiCall({action:'deleteTemplate',token:ADMIN_TOKEN,id:t.dataset.deleteTemplate});SAVED_TEMPLATES=result.savedTemplates||[];renderSavedTemplates();apiStatus('Saved template deleted.');return}
+if(t.dataset.deleteTemplate){const result=await apiCall({action:'deleteTemplate',id:t.dataset.deleteTemplate});SAVED_TEMPLATES=result.savedTemplates||[];renderSavedTemplates();apiStatus('Saved template deleted.');return}
 if(t.dataset.load){await loadRecord(t.dataset.load);return}
-if(t.dataset.delete){if(confirm('Permanently delete this staff record and its stored photograph?')){await apiCall({action:'delete',token:ADMIN_TOKEN,id:t.dataset.delete});await refreshRecords()}return}
-}catch(err){if(t.id==='gateLogin')$('gateError').textContent=err.message;apiStatus(err.message);return}
+if(t.dataset.delete){if(confirm('Permanently delete this staff record and its stored photograph?')){await apiCall({action:'delete',id:t.dataset.delete});await refreshRecords()}return}
+}catch(err){apiStatus(err.message);return}
 if(t.dataset.tab){window.TAB=t.dataset.tab;$('ui').dataset.tab=t.dataset.tab;return}
 if(t.dataset.template){applyTemplate(t.dataset.template);buildUI();render();return}
 if(t.dataset.dl!==undefined)return dl();
@@ -514,5 +513,5 @@ async function dl(){const sd=S.sides=='Front only'?[1]:S.sides=='Back only'?[0]:
 try{if(S.fmt=='PDF'){const bl=[];for(const f of sd)bl.push(new Uint8Array(await(await raster(f,'image/jpeg')).arrayBuffer()));save(pdf(bl,pxW(),pxH(),S.ow*72/25.4,S.ow*CH/CW*72/25.4),nm+'.pdf');return}
 for(const f of sd){const t=f?'front':'back';if(S.fmt=='SVG')save(new Blob([vec(f)],{type:'image/svg+xml'}),`${nm}_${t}.svg`);else{const j=S.fmt=='JPG';save(await raster(f,j?'image/jpeg':'image/png'),`${nm}_${t}.${j?'jpg':'png'}`)}await wait(400)}}catch(x){alert('Export failed: '+x.message+'. Try Chrome or Edge.')}}
 buildUI();render();
-if(ADMIN_TOKEN){(async()=>{try{const cfg=await apiCall({action:'getSettings',token:ADMIN_TOKEN});document.body.classList.add('authenticated');S.signature=cfg.signatureData||'';S.signatory=cfg.signatory||'';S.signatoryTitle=cfg.signatoryTitle||'Principal';SHARED.dateIssued=cfg.dateIssued||'';SHARED.dateExpired=cfg.dateExpired||'';SAVED_TEMPLATES=cfg.savedTemplates||[];buildUI();render();$('settingsAdminUser').value=cfg.adminUsername||'admin';await refreshRecords()}catch(e){ADMIN_TOKEN='';localStorage.removeItem('gtmcid_token');document.body.classList.remove('authenticated');$('gateError').textContent='Please sign in again.';apiStatus('Please sign in again: '+e.message)}})()}
+(async()=>{try{const cfg=await apiCall({action:'getSettings'});S.signature=cfg.signatureData||'';S.signatory=cfg.signatory||'';S.signatoryTitle=cfg.signatoryTitle||'Principal';SHARED.dateIssued=cfg.dateIssued||'';SHARED.dateExpired=cfg.dateExpired||'';SAVED_TEMPLATES=cfg.savedTemplates||[];if(!S.recordId){S.issued=SHARED.dateIssued;S.expired=SHARED.dateExpired}buildUI();render();await refreshRecords()}catch(e){apiStatus('Backend connection error: '+e.message)}})()
 </script></body></html>
