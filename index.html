@@ -473,7 +473,7 @@ C.map(([h,t,a],i)=>`<div class="sec ${t}"><h2>${h}</h2>`+a.map(ctl).join('')+(i=
 `<div class="sec c"><h2>Files</h2><label>Replace logo<input type=file accept="image/*" id=lf></label><h2>Download / print</h2><button data-dl>Download file</button><button data-p="">Print both</button><button data-p=pf>Print front</button><button data-p=pb>Print back</button><p class=hint>File type, size and resolution are in the Settings tab.</p></div><div class="sec s"><h2>Card dates — apply to everyone</h2><p class=hint>These dates are printed on the front of every staff ID card.</p><label>Date issued<input id="sharedDateIssued" type="date" value="${esc(SHARED.dateIssued)}"></label><label>Date expired<input id="sharedDateExpired" type="date" value="${esc(SHARED.dateExpired)}"></label><h2>Official signature on card</h2><label>Signatory name<input id="signatoryName" type="text" placeholder="Principal&#39;s name" value="${esc(S.signatory||'')}"></label><label>Signatory designation<input id="signatoryTitle" type="text" value="${esc(S.signatoryTitle||'Principal')}"></label><label>Upload signature (PNG/JPG)<input id="signatureFile" type="file" accept="image/png,image/jpeg"></label><p class=hint>Upload the authorised signature image here. It will appear on the back of the card.</p><button id="saveSharedSettings">Save dates and signature settings</button><h2>Verification QR codes</h2><p class=hint>Generate and assign unique staff verification codes in the Dashboard tab. Each code remains linked to its staff record.</p><h2>Reset</h2><button class=g id=rs>Reset all settings</button></div>`;$('ui').dataset.tab=window.TAB||'c';
 $('ui').insertAdjacentHTML('beforeend',`<div class="sec d"><div class="api-panel"><h2>Admin Dashboard — Staff Records</h2><p class="hint">Sign in to save staff details and photographs to your private Google Sheet.</p>
 <p class="hint">Connected to the GTMC Google Apps Script backend.</p>
-<div id="recordBox"><h2>Load existing staff details</h2><p class="hint">Choose a staff member to load their name, designation and phone number. Add the passport photograph on the Card tab, then save the ID card.</p><label>Select staff name <select id="staffDirectorySelect"><option value="">Loading staff directory...</option></select></label><button class="g" id="loadStaffDirectory" type="button">Load selected staff</button><p class="hint">Generate QR codes before entering staff details, then assign each code when you are ready.</p><label>Number of QR codes to generate <input id="codeBatchCount" type="number" min="1" max="100" value="20"></label><button id="generateCodes">Generate unique QR codes</button><button class="g" id="newRecord">New person</button><button class="g" id="refreshRecords">Refresh records</button><button id="downloadAllRecords">Download all staff cards (PDF)</button><div class="record-actions"><button class="g" id="selectAllRecords">Select all</button><button class="g" id="clearRecordSelection">Clear selection</button><button id="openBulkEditor">Bulk edit selected</button></div><div id="bulkEditor" hidden></div><div id="recordList" class="record-list"></div></div></div>
+<div id="recordBox"><h2>Load existing staff details</h2><p class="hint">Choose a staff member to load their name, designation and phone number. Add the passport photograph on the Card tab, then save the ID card.</p><label>Select staff name <select id="staffDirectorySelect"><option value="">Loading staff directory...</option></select></label><button class="g" id="loadStaffDirectory" type="button">Load selected staff</button><p class="hint">Generate QR codes before entering staff details, then assign each code when you are ready.</p><label>Number of QR codes to generate <input id="codeBatchCount" type="number" min="1" max="100" value="20"></label><button id="generateCodes">Generate unique QR codes</button><button class="g" id="newRecord">New person</button><button class="g" id="refreshRecords">Refresh records</button><label>Download all as <select id="downloadAllFormat"><option>PDF</option><option>PNG</option><option>JPG</option><option>TIFF</option><option>SVG</option></select></label><button id="downloadAllRecords">Download all staff cards</button><div class="record-actions"><button class="g" id="selectAllRecords">Select all</button><button class="g" id="clearRecordSelection">Clear selection</button><button id="openBulkEditor">Bulk edit selected</button></div><div id="bulkEditor" hidden></div><div id="recordList" class="record-list"></div></div></div>
 <div id="apiStatus" class="api-status">Records are stored in your private Google Sheet and Drive folder after backend setup.</div></div></div>`);
 $('recordBox').hidden=false;renderSavedTemplates();}
 const rd=(f,cb)=>{const r=new FileReader;r.onload=()=>cb(r.result);r.readAsDataURL(f)};
@@ -552,7 +552,7 @@ async function loadDirectoryStaff(){
 
 async function refreshRecords(){
  const data=await apiCall({action:'list'});
- $('recordList').innerHTML=data.records.map(r=>{const verify=API_URL+'?action=verify&token='+encodeURIComponent(r.verificationToken||'');const qr='https://quickchart.io/qr?text='+encodeURIComponent(verify)+'&size=160&margin=1';return '<div class="record-row"><img class="record-qr" alt="QR code '+esc(r.id)+'" src="'+qr+'"><div class="record-info"><div class="record-code">'+esc(r.id)+'</div><div class="record-name">'+esc(r.name||'NOT YET ASSIGNED')+'</div><div class="hint">'+esc(r.designation||'Assign staff details later')+'</div><div class="record-actions"><label class="record-pick"><input class="record-select" type="checkbox" value="'+esc(r.id)+'"> Select</label><button data-load="'+esc(r.id)+'">Assign / Edit</button><button class="g" data-download-record="'+esc(r.id)+'">Download PDF</button><button class="g" data-delete="'+esc(r.id)+'">Delete</button></div></div></div>'}).join('')||'<p class="hint">No saved records yet.</p>';
+ $('recordList').innerHTML=data.records.map(r=>{const verify=API_URL+'?action=verify&token='+encodeURIComponent(r.verificationToken||'');const qr='https://quickchart.io/qr?text='+encodeURIComponent(verify)+'&size=160&margin=1';return '<div class="record-row"><img class="record-qr" alt="QR code '+esc(r.id)+'" src="'+qr+'"><div class="record-info"><div class="record-code">'+esc(r.id)+'</div><div class="record-name">'+esc(r.name||'NOT YET ASSIGNED')+'</div><div class="hint">'+esc(r.designation||'Assign staff details later')+'</div><div class="record-actions"><label class="record-pick"><input class="record-select" type="checkbox" value="'+esc(r.id)+'"> Select</label><button data-load="'+esc(r.id)+'">Assign / Edit</button><select class="download-format" data-download-format="'+esc(r.id)+'"><option>PDF</option><option>PNG</option><option>JPG</option><option>TIFF</option><option>SVG (CorelDRAW)</option></select><button class="g" data-download-record="'+esc(r.id)+'">Download</button><button class="g" data-delete="'+esc(r.id)+'">Delete</button></div></div></div>'}).join('')||'<p class="hint">No saved records yet.</p>';
  apiStatus(data.records.length+' saved staff record(s).');
 }
 async function renderSavedRecordForExport(id){
@@ -562,17 +562,8 @@ async function renderSavedRecordForExport(id){
  render();
  return {prior,record:r};
 }
-async function downloadOneRecord(id){
- let prior;
- try{
-  const loaded=await renderSavedRecordForExport(id);prior=loaded.prior;
-  const r=loaded.record,bl=[];
-  bl.push(new Uint8Array(await (await raster(1,'image/jpeg')).arrayBuffer()));
-  bl.push(new Uint8Array(await (await raster(0,'image/jpeg')).arrayBuffer()));
-  const name=(r.name||r.id||'staff').replace(/[^\w-]+/g,'_');
-  save(pdf(bl,pxW(),pxH(),S.ow*72/25.4,S.ow*CH/CW*72/25.4),name+'_ID_Card.pdf');
-  apiStatus('Downloaded ID card for '+(r.name||r.id)+'.');
- }finally{if(prior){S=prior;render()}}
+async function downloadOneRecord(id,format){
+ let prior;try{const loaded=await renderSavedRecordForExport(id);prior=loaded.prior;const r=loaded.record;S.fmt=format||'PDF';S.sides='Front + back';await dl();apiStatus('Prepared '+S.fmt+' files for '+(r.name||r.id)+'.')}finally{if(prior){S=prior;render()}}
 }
 async function downloadAllRecords(){
  const data=await apiCall({action:'list'});
@@ -623,7 +614,7 @@ if(t.id==='openBulkEditor'){await openBulkEditor();return}
 if(t.id==='saveBulkChanges'){await saveBulkChanges();return}
 if(t.id==='closeBulkEditor'){$('bulkEditor').hidden=true;return}
 if(t.id==='downloadAllRecords'){await downloadAllRecords();return}
-if(t.dataset.downloadRecord){await downloadOneRecord(t.dataset.downloadRecord);return}
+if(t.dataset.downloadRecord){const fmt=t.parentElement.querySelector('[data-download-format]')?.value||'PDF';await downloadOneRecord(t.dataset.downloadRecord,fmt);return}
 if(t.id==='loadStaffDirectory'){await loadDirectoryStaff();return}
 
 if(t.id==='saveSharedSettings'){let signatureData='';const f=$('signatureFile')?.files?.[0];if(f){if(f.size>2*1024*1024)throw new Error('Signature image must be 2 MB or smaller.');signatureData=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(f)})}const cfg=await apiCall({action:'saveSettings',settings:{dateIssued:$('sharedDateIssued').value,dateExpired:$('sharedDateExpired').value,signatory:$('signatoryName').value,signatoryTitle:$('signatoryTitle').value,signatureData}});SHARED.dateIssued=cfg.dateIssued||'';SHARED.dateExpired=cfg.dateExpired||'';S.issued=SHARED.dateIssued;S.expired=SHARED.dateExpired;S.signature=cfg.signatureData||S.signature;S.signatory=cfg.signatory||'';S.signatoryTitle=cfg.signatoryTitle||'Principal';render();apiStatus('Shared dates and signature settings saved. The dates now appear on the ID card.');return}
@@ -672,9 +663,28 @@ ls.forEach(l=>{o+=`<text x="${f(l.x-O.left)}" y="${f(l.b-O.top-fs*.22)}" font-fa
 document.body.removeChild(host);const m=[S.ow,S.ow*CH/CW];
 return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${f(m[0])}mm" height="${f(m[1])}mm" viewBox="0 0 ${f(O.width)} ${f(O.height)}"><defs><clipPath id="cc"><rect width="${f(O.width)}" height="${f(O.height)}"/></clipPath>${d}</defs><g clip-path="url(#cc)">${o}</g></svg>`}
 const save=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()},wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function dl(){const sd=S.sides=='Front only'?[1]:S.sides=='Back only'?[0]:[1,0],nm=(S.name||'card').replace(/[^\w]+/g,'_');
-try{if(S.fmt=='PDF'){const bl=[];for(const f of sd)bl.push(new Uint8Array(await(await raster(f,'image/jpeg')).arrayBuffer()));save(pdf(bl,pxW(),pxH(),S.ow*72/25.4,S.ow*CH/CW*72/25.4),nm+'.pdf');return}
-for(const f of sd){const t=f?'front':'back';if(S.fmt=='SVG')save(new Blob([vec(f)],{type:'image/svg+xml'}),`${nm}_${t}.svg`);else{const j=S.fmt=='JPG';save(await raster(f,j?'image/jpeg':'image/png'),`${nm}_${t}.${j?'jpg':'png'}`)}await wait(400)}}catch(x){alert('Export failed: '+x.message+'. Try Chrome or Edge.')}}
+async function makeTiff(front){
+ const blob=await raster(front,'image/png'),url=URL.createObjectURL(blob);
+ try{
+  const img=await new Promise((resolve,reject)=>{const x=new Image();x.onload=()=>resolve(x);x.onerror=reject;x.src=url});
+  const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+  const rgba=ctx.getImageData(0,0,c.width,c.height).data,w=c.width,h=c.height,n=w*h,ifd=8,bits=ifd+2+10*12+4,pixels=bits+6;
+  const out=new ArrayBuffer(pixels+n*3),v=new DataView(out),u=new Uint8Array(out);u[0]=73;u[1]=73;v.setUint16(2,42,true);v.setUint32(4,ifd,true);v.setUint16(ifd,10,true);let p=ifd+2;
+  const e=(tag,type,count,value)=>{v.setUint16(p,tag,true);v.setUint16(p+2,type,true);v.setUint32(p+4,count,true);v.setUint32(p+8,value,true);p+=12};
+  e(256,4,1,w);e(257,4,1,h);e(258,3,3,bits);e(259,3,1,1);e(262,3,1,2);e(273,4,1,pixels);e(277,3,1,3);e(278,4,1,h);e(279,4,1,n*3);e(284,3,1,1);v.setUint32(p,0,true);v.setUint16(bits,8,true);v.setUint16(bits+2,8,true);v.setUint16(bits+4,8,true);
+  let q=pixels;for(let i=0;i<rgba.length;i+=4){u[q++]=rgba[i];u[q++]=rgba[i+1];u[q++]=rgba[i+2]}return new Blob([out],{type:'image/tiff'});
+ }finally{URL.revokeObjectURL(url)}
+}
+async function dl(){
+ const sd=S.sides=='Front only'?[1]:S.sides=='Back only'?[0]:[1,0],nm=(S.name||'card').replace(/[^\w]+/g,'_');
+ if(S.fmt=='PDF'){const bl=[];for(const f of sd)bl.push(new Uint8Array(await(await raster(f,'image/jpeg')).arrayBuffer()));save(pdf(bl,pxW(),pxH(),S.ow*72/25.4,S.ow*CH/CW*72/25.4),nm+'.pdf');return}
+ for(const f of sd){const t=f?'front':'back';
+  if(S.fmt=='SVG'||S.fmt=='SVG (CorelDRAW)')save(new Blob([vec(f)],{type:'image/svg+xml'}),nm+'_'+t+'.svg');
+  else if(S.fmt=='TIFF')save(await makeTiff(f),nm+'_'+t+'.tiff');
+  else{const j=S.fmt=='JPG';save(await raster(f,j?'image/jpeg':'image/png'),nm+'_'+t+'.'+(j?'jpg':'png'))}
+  await wait(450);
+ }
+}
 async function openBulkEditor(){
  const ids=Array.from(document.querySelectorAll('.record-select:checked')).map(x=>x.value);
  if(!ids.length)throw new Error('Select at least one staff member first.');
