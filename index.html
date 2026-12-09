@@ -477,7 +477,7 @@ $('ui').insertAdjacentHTML('beforeend',`<div class="sec d"><div class="api-panel
 <div id="apiStatus" class="api-status">Records are stored in your private Google Sheet and Drive folder after backend setup.</div></div></div>`);
 $('recordBox').hidden=false;renderSavedTemplates();}
 const rd=(f,cb)=>{const r=new FileReader;r.onload=()=>cb(r.result);r.readAsDataURL(f)};
-function card(front){const hd=S.hl?(front?28.5:25):(front?17:14),dd=front?15:12;
+let QR_EXPORT_DATA='';\nfunction card(front){const hd=S.hl?(front?28.5:25):(front?17:14),dd=front?15:12;
 const head=`<div class=hd style="height:${hd}mm">${S.hl?`<div class=disc style="width:${dd}mm;height:${dd}mm"><img src="${S.logo}"></div>`:''}<div class=sn>${esc(S.n1)}\n${esc(S.n2)}</div><div class=sub>${esc(S.loc)}${S.sm&&S.motto?'  |  '+esc(S.motto):''}</div></div>`;
 const wm=S.wm?`<img class=wm src="${S.logo}" style="top:${hd}mm;opacity:${S.wmo/100}">`:'';
 let b;
@@ -485,7 +485,7 @@ if(front){const sq=S.shape=='circle',f=[['DATE ISSUED',S.issued||'—'],['DATE E
 b=`<div class=bd><div class=ph style="width:${sq?24:22}mm;height:${sq?24:27}mm;border-radius:${sq?'50%':S.shape=='rounded'?'2mm':'0'};${S.photo?`background-image:url(${S.photo})`:''}">${S.photo?'':'PHOTO'}</div><div class=nm>${esc(S.name)}</div><div class=pl>${esc(S.des)}</div>${S.phone?`<div class=pl style="margin-top:1mm;font-size:5.8pt">PHONE NUMBER: ${esc(S.phone)}</div>`:''}${f.length?'<div class=fg>'+f.map(x=>`<div><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join('')+'</div>':''}</div>`}
 else b=`<div class=bd style="justify-content:space-evenly;padding-top:0"><div class=rs>${esc(S.ret)}</div>${S.ssg?`<div style="width:100%"><div class=sg>${S.signature?`<img src="${S.signature}" alt="Authorised signature">`:''}</div><div class=cp style="margin-top:1mm">${esc(S.signatory||S.sigc)}<br>${esc(S.signatoryTitle||'')}</div></div>`:''}${S.snt?`<div class=nt><b>${esc(S.nh)}</b>${esc(S.nt)}</div>`:''}</div>`;
 const verifyUrl=S.verificationToken&&API_URL?API_URL+'?action=verify&token='+encodeURIComponent(S.verificationToken):'';
-const qx=Number.isFinite(+S.qrFrontX)?+S.qrFrontX:78.7,qy=Number.isFinite(+S.qrFrontY)?+S.qrFrontY:77.3,qrSize=Math.max(3,Math.min(15,Number(S.qrSizeMm)||6));const qrStyle=`left:${qx}%;top:${qy}%;right:auto;bottom:auto;width:${qrSize}mm;height:${qrSize}mm;`;const qr=front?(verifyUrl?`<div class="verify-qr" data-qr-move="front" style="${qrStyle}"><img alt="Scan to verify this staff ID card" src="https://quickchart.io/qr?text=${encodeURIComponent(verifyUrl)}&size=300&margin=1"></div>`:`<div class="verify-qr pending" data-qr-move="front" style="${qrStyle}">SAVE CARD<br>TO GENERATE<br>QR CODE</div>`):'';
+const qx=Number.isFinite(+S.qrFrontX)?+S.qrFrontX:78.7,qy=Number.isFinite(+S.qrFrontY)?+S.qrFrontY:77.3,qrSize=Math.max(3,Math.min(15,Number(S.qrSizeMm)||6));const qrStyle=`left:${qx}%;top:${qy}%;right:auto;bottom:auto;width:${qrSize}mm;height:${qrSize}mm;`;const qr=front?(verifyUrl?`<div class="verify-qr" data-qr-move="front" style="${qrStyle}"><img crossorigin="anonymous" alt="Scan to verify this staff ID card" src="${QR_EXPORT_DATA||'https://quickchart.io/qr?text='+encodeURIComponent(verifyUrl)+'&size=300&margin=1'}"></div>`:`<div class="verify-qr pending" data-qr-move="front" style="${qrStyle}">SAVE CARD<br>TO GENERATE<br>QR CODE</div>`):'';
 const custom=(S.extra||[]).map((e,i)=>{if((e.side||'front')!==(front?'front':'back'))return '';const x=Math.max(0,Math.min(90,Number.isFinite(+e.x)?+e.x:8)),y=Math.max(0,Math.min(95,Number.isFinite(+e.y)?+e.y:70));return `<div class="custom-field" data-move="${i}" style="left:${x}%;top:${y}%"><small>${esc(e.l||'')}</small><b>${esc(e.v||'')}</b></div>`}).join('');
 return`<div class="card t-${S.template||'classic'} layout-${S.layout||'default'}">${wm}${head}${b}${qr}${custom}<div class=ft>${esc(front?S.ft1:S.ft2)}</div></div>`}
 function render(){const s=document.documentElement.style;s.setProperty('--navy',S.navy);s.setProperty('--royal',S.royal);s.setProperty('--red',S.red);s.setProperty('--tx',S.tx);s.setProperty('--hf',`'${S.hf}',Caladea,Carlito,serif`);
@@ -636,8 +636,18 @@ else if(t.dataset.p!==undefined){document.body.className=t.dataset.p;window.prin
 else if(t.id=='rs'&&confirm('Reset every setting?')){try{localStorage.removeItem('gtmcid')}catch(x){}S=JSON.parse(JSON.stringify(D));buildUI();render()}});
 
 const MP=96/25.4,CW=54,CH=85.6,pxW=()=>Math.round(S.ow/25.4*S.dpi),pxH=()=>Math.round(S.ow*CH/CW/25.4*S.dpi);
+async function prepareQrExport(){
+ QR_EXPORT_DATA='';
+ if(!S.verificationToken||!API_URL)return;
+ const verify=API_URL+'?action=verify&token='+encodeURIComponent(S.verificationToken);
+ const url='https://quickchart.io/qr?text='+encodeURIComponent(verify)+'&size=300&margin=1';
+ const response=await fetch(url,{mode:'cors',cache:'no-store'});
+ if(!response.ok)throw new Error('Could not prepare the staff QR code for download. Please check your internet connection and try again.');
+ const blob=await response.blob();
+ QR_EXPORT_DATA=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)});
+}
 function xhtml(front){const d=document.createElement('div');d.setAttribute('style',`--navy:${S.navy};--royal:${S.royal};--red:${S.red};--tx:${S.tx};--hf:'${S.hf}',Caladea,Carlito,serif`);const st=document.createElement('style');st.textContent=document.querySelector('style').textContent;d.appendChild(st);const w=document.createElement('div');w.innerHTML=card(front);d.appendChild(w.firstChild);return new XMLSerializer().serializeToString(d)}
-function raster(front,type){return new Promise(res=>{const W=pxW(),H=pxH(),vw=CW*MP,vh=CH*MP;const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${vw} ${vh}"><foreignObject width="${vw}" height="${vh}">${xhtml(front)}</foreignObject></svg>`;const im=new Image;im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);c.toBlob(res,type,.93)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+async function raster(front,type){await prepareQrExport();return new Promise(res=>{const W=pxW(),H=pxH(),vw=CW*MP,vh=CH*MP;const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${vw} ${vh}"><foreignObject width="${vw}" height="${vh}">${xhtml(front)}</foreignObject></svg>`;const im=new Image;im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);c.toBlob(res,type,.93)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
 function pdf(jp,W,H,wp,hp){const en=new TextEncoder(),P=[],off=[];let n=0;const add=x=>{const b=typeof x=='string'?en.encode(x):x;P.push(b);n+=b.length};
 const ob=(id,body,bin)=>{off[id]=n;add(`${id} 0 obj\n${body}`);if(bin){add(bin);add('\nendstream')}add('\nendobj\n')};
 add('%PDF-1.4\n');ob(1,'<< /Type /Catalog /Pages 2 0 R >>');ob(2,`<< /Type /Pages /Count ${jp.length} /Kids [${jp.map((_,i)=>`${3+3*i} 0 R`).join(' ')}] >>`);
@@ -646,7 +656,7 @@ ob(p,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wp.toFixed(2)} ${hp.toFixed(
 ob(c,`<< /Length ${ct.length} >>\nstream\n${ct}\nendstream`);
 ob(m,`<< /Type /XObject /Subtype /Image /Width ${W} /Height ${H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${b.length} >>\nstream\n`,b)});
 const xr=n,N=3+3*jp.length;add(`xref\n0 ${N}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`);return new Blob(P,{type:'application/pdf'})}
-function vec(front){const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';host.innerHTML=card(front);document.body.appendChild(host);
+async function vec(front){await prepareQrExport();const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';host.innerHTML=card(front);document.body.appendChild(host);
 const root=host.firstChild,O=root.getBoundingClientRect();let o='',d='',k=0;const f=v=>+v.toFixed(2),q=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),al=c=>{const m=c.match(/[\d.]+/g);return m&&m.length>3?+m[3]:1};
 (function walk(e){const cs=getComputedStyle(e);if(cs.display=='none')return;const r=e.getBoundingClientRect(),x=r.left-O.left,y=r.top-O.top,w=r.width,h=r.height,bw=parseFloat(cs.borderTopWidth)||0,rad=cs.borderTopLeftRadius,rd=rad.includes('%'),rx=rd?w/2:parseFloat(rad)||0,ry=rd?h/2:rx;
 const geo=`x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${f(rx)}" ry="${f(ry)}"`;
@@ -678,7 +688,7 @@ async function dl(){
  const sd=S.sides=='Front only'?[1]:S.sides=='Back only'?[0]:[1,0],nm=(S.name||'card').replace(/[^\w]+/g,'_');
  if(S.fmt=='PDF'){const bl=[];for(const f of sd)bl.push(new Uint8Array(await(await raster(f,'image/jpeg')).arrayBuffer()));save(pdf(bl,pxW(),pxH(),S.ow*72/25.4,S.ow*CH/CW*72/25.4),nm+'.pdf');return}
  for(const f of sd){const t=f?'front':'back';
-  if(S.fmt=='SVG'||S.fmt=='SVG (CorelDRAW)')save(new Blob([vec(f)],{type:'image/svg+xml'}),nm+'_'+t+'.svg');
+  if(S.fmt=='SVG'||S.fmt=='SVG (CorelDRAW)')save(new Blob([await vec(f)],{type:'image/svg+xml'}),nm+'_'+t+'.svg');
   else if(S.fmt=='TIFF')save(await makeTiff(f),nm+'_'+t+'.tiff');
   else{const j=S.fmt=='JPG';save(await raster(f,j?'image/jpeg':'image/png'),nm+'_'+t+'.'+(j?'jpg':'png'))}
   await wait(450);
