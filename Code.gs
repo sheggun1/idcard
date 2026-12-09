@@ -268,7 +268,7 @@ function savedTemplates_(){
 }
 function saveTemplate_(name,design){
  name=String(name||'').trim();if(!name)throw new Error('Template name is required.');
- const keys=['template','layout','classicStyle','headerHeight','n1','n2','loc','motto','ft1','ft2','ret','sigc','nh','nt','navy','royal','red','tx','hf','shape','hl','wm','wmo','sm','ssg','snt','extra','qrFrontX','qrFrontY','qrBackY','qrSizeMm'];
+ const keys=['template','layout','classicStyle','headerHeight','headerAlign','headerNameSize','headerSubSize','n1','n2','loc','motto','ft1','ft2','ret','sigc','nh','nt','navy','royal','red','tx','hf','shape','hl','wm','wmo','sm','ssg','snt','extra','qrFrontX','qrFrontY','qrBackY','qrSizeMm'];
  const clean={};keys.forEach(k=>{if(Object.prototype.hasOwnProperty.call(design,k))clean[k]=design[k]});
  const sh=templateSheet_(),id=Utilities.getUuid();
  sh.appendRow([id,name,JSON.stringify(clean),new Date()]);
