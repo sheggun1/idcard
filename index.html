@@ -17,7 +17,7 @@ button{padding:7px 10px;border:0;border-radius:6px;background:#1b4fbf;color:#fff
 .disc{border-radius:50%;background:#fff;border:.45mm solid var(--royal);overflow:hidden}.disc img{width:100%;height:100%;object-fit:cover;display:block}
 .sn{font:bold 7.5pt/1.15 var(--hf);white-space:pre-line}.sub{font-size:5pt;color:#bfd4ff;letter-spacing:.06em}
 .bd{flex:1;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:2.6mm 3mm 0;gap:1.3mm;min-height:0}
-.wm{position:absolute;left:0;width:54mm;z-index:0}
+.wm{position:absolute;inset:0;width:54mm;height:85.6mm;object-fit:contain;z-index:0;pointer-events:none}
 .ph{border:.5mm solid var(--royal);background:#e8eefb center/cover;display:flex;align-items:center;justify-content:center;font:bold 6pt sans-serif;color:var(--royal);letter-spacing:.3em;flex:none}
 .nm{font:bold 8pt/1.15 var(--hf);text-align:center}
 .pl{background:var(--red);color:#fff;font:bold 6pt/1.2 sans-serif;letter-spacing:.1em;padding:.9mm 1mm;width:100%;text-align:center;border-radius:1mm}
@@ -404,6 +404,16 @@ input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset
 .card.t-reference .ft:before{content:"";position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(135deg,#42d2dc,#1689c7);clip-path:polygon(0 0,42% 0,0 100%);z-index:-1}
 .card.t-reference .ft{background:#102f70!important}
 .card.t-reference .verify-qr{z-index:4}
+
+/* Global refinements: consistent watermark and date placement */
+.card .wm{inset:0!important;top:0!important;left:0!important;width:54mm!important;height:85.6mm!important;object-fit:contain!important;opacity:.10!important;z-index:0!important}
+.card .hd,.card .bd,.card .ft{position:relative;z-index:1}
+.card .bd{background:transparent!important}
+.card .fg{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:1mm!important;width:100%!important;align-items:stretch!important}
+.card .fg>div{min-width:0!important;text-align:center!important;padding:1mm .5mm!important;border:0.25mm solid #d5ddeb!important;border-radius:1mm!important;background:#ffffffd9!important}
+.card .fg small{font-size:4.3pt!important;letter-spacing:.08em!important;white-space:nowrap!important}
+.card .fg b{display:block!important;font-size:6.2pt!important;white-space:nowrap!important}
+.card .nt{display:none!important}
 </style></head><body>
 <div class="ui" id="ui"></div>
 <div class="main"><div><div class="cap">FRONT</div><div class="pv" id="fr"></div></div><div><div class="cap">BACK</div><div class="pv" id="bk"></div></div></div>
@@ -480,11 +490,11 @@ const rd=(f,cb)=>{const r=new FileReader;r.onload=()=>cb(r.result);r.readAsDataU
 let QR_EXPORT_DATA='';
 function card(front){const hd=S.hl?(front?28.5:25):(front?17:14),dd=front?15:12;
 const head=`<div class=hd style="height:${hd}mm">${S.hl?`<div class=disc style="width:${dd}mm;height:${dd}mm"><img src="${S.logo}"></div>`:''}<div class=sn>${esc(S.n1)}\n${esc(S.n2)}</div><div class=sub>${esc(S.loc)}${S.sm&&S.motto?'  |  '+esc(S.motto):''}</div></div>`;
-const wm=S.wm?`<img class=wm src="${S.logo}" style="top:${hd}mm;opacity:${S.wmo/100}">`:'';
+const wm=S.logo?`<img class=wm src="${S.logo}" style="opacity:${Math.max(0.04,Math.min(0.18,(Number(S.wmo)||10)/100))}">`:'';
 let b;
 if(front){const sq=S.shape=='circle',f=[['DATE ISSUED',S.issued||'—'],['DATE EXPIRED',S.expired||'—']];
 b=`<div class=bd><div class=ph style="width:${sq?24:22}mm;height:${sq?24:27}mm;border-radius:${sq?'50%':S.shape=='rounded'?'2mm':'0'};${S.photo?`background-image:url(${S.photo})`:''}">${S.photo?'':'PHOTO'}</div><div class=nm>${esc(S.name)}</div><div class=pl>${esc(S.des)}</div>${S.phone?`<div class=pl style="margin-top:1mm;font-size:5.8pt">PHONE NUMBER: ${esc(S.phone)}</div>`:''}${f.length?'<div class=fg>'+f.map(x=>`<div><small>${esc(x[0])}</small><b>${esc(x[1])}</b></div>`).join('')+'</div>':''}</div>`}
-else b=`<div class=bd style="justify-content:space-evenly;padding-top:0"><div class=rs>${esc(S.ret)}</div>${S.ssg?`<div style="width:100%"><div class=sg>${S.signature?`<img src="${S.signature}" alt="Authorised signature">`:''}</div><div class=cp style="margin-top:1mm">${esc(S.signatory||S.sigc)}<br>${esc(S.signatoryTitle||'')}</div></div>`:''}${S.snt?`<div class=nt><b>${esc(S.nh)}</b>${esc(S.nt)}</div>`:''}</div>`;
+else b=`<div class=bd style="justify-content:space-evenly;padding-top:0"><div class=rs>${esc(S.ret)}</div>${S.ssg?`<div style="width:100%"><div class=sg>${S.signature?`<img src="${S.signature}" alt="Authorised signature">`:''}</div><div class=cp style="margin-top:1mm">${esc(S.signatory||S.sigc)}<br>${esc(S.signatoryTitle||'')}</div></div>`:''}</div>`;
 const verifyUrl=S.verificationToken&&API_URL?API_URL+'?action=verify&token='+encodeURIComponent(S.verificationToken):'';
 const qx=Number.isFinite(+S.qrFrontX)?+S.qrFrontX:78.7,qy=Number.isFinite(+S.qrFrontY)?+S.qrFrontY:77.3,qrSize=Math.max(3,Math.min(15,Number(S.qrSizeMm)||6));const qrStyle=`left:${qx}%;top:${qy}%;right:auto;bottom:auto;width:${qrSize}mm;height:${qrSize}mm;`;const qr=front?(verifyUrl?`<div class="verify-qr" data-qr-move="front" style="${qrStyle}"><img crossorigin="anonymous" alt="Scan to verify this staff ID card" src="${QR_EXPORT_DATA||'https://quickchart.io/qr?text='+encodeURIComponent(verifyUrl)+'&size=300&margin=1'}"></div>`:`<div class="verify-qr pending" data-qr-move="front" style="${qrStyle}">SAVE CARD<br>TO GENERATE<br>QR CODE</div>`):'';
 const custom=(S.extra||[]).map((e,i)=>{if((e.side||'front')!==(front?'front':'back'))return '';const x=Math.max(0,Math.min(90,Number.isFinite(+e.x)?+e.x:8)),y=Math.max(0,Math.min(95,Number.isFinite(+e.y)?+e.y:70));return `<div class="custom-field" data-move="${i}" style="left:${x}%;top:${y}%"><small>${esc(e.l||'')}</small><b>${esc(e.v||'')}</b></div>`}).join('');
