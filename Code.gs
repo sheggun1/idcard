@@ -247,8 +247,47 @@ function saveSettings_(s){
  return getSettings_();
 }
 function getSettings_(){const p=PropertiesService.getScriptProperties(),o={ok:true,signatory:p.getProperty('IDCARD_SIGNATORY')||'',signatoryTitle:p.getProperty('IDCARD_SIGNATORY_TITLE')||'Principal',signatureData:'',dateIssued:p.getProperty('IDCARD_DEFAULT_DATE_ISSUED')||'',dateExpired:p.getProperty('IDCARD_DEFAULT_DATE_EXPIRED')||'',savedTemplates:savedTemplates_()};const id=p.getProperty('IDCARD_SIGNATURE_FILE_ID');if(id)try{const b=DriveApp.getFileById(id).getBlob();o.signatureData='data:'+b.getContentType()+';base64,'+Utilities.base64Encode(b.getBytes())}catch(e){}return o;}
-function verifyPage_(token){const sh=store_().sheet,rows=sh.getDataRange().getValues();let r=null;for(let i=1;i<rows.length;i++)if(token&&String(rows[i][10]||'')===token){r=rows[i];break;}const esc=v=>String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));if(!r)return HtmlService.createHtmlOutput('<main style="font:16px Arial;padding:32px"><h2>GTMC ID Card Verification</h2><p>Invalid or unrecognised verification code.</p></main>');const today=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd');const expired=r[4]&&dateValue_(r[4])<today;const assigned=String(r[1]||'').trim();const status=!assigned?'NOT YET ASSIGNED':expired?'EXPIRED':'VALID';return HtmlService.createHtmlOutput('<main style="font:16px Arial;max-width:560px;margin:40px auto;padding:24px;border:1px solid #d8e0eb;border-radius:14px;color:#10284a"><h2 style="color:#0756a8">GREATER TOMORROW MODEL COLLEGE</h2><h3>STAFF ID CARD VERIFICATION</h3><p style="font-weight:bold;color:'+(!assigned?'#a16207':expired?'#b42318':'#16803c')+'">'+status+'</p><p><b>Name:</b> '+esc(r[1]||'Not yet assigned')+'</p><p><b>Designation:</b> '+esc(r[2])+'</p><p><b>Date issued:</b> '+esc(dateValue_(r[3]))+'</p><p><b>Date expired:</b> '+esc(dateValue_(r[4]))+'</p><p>'+(assigned?'This card record was issued through the GTMC ID Card system.':'This QR code is reserved by Greater Tomorrow Model College but has not yet been assigned to a staff member.')+'</p></main>').setTitle('GTMC Staff ID Verification');}
-
+function verifyPage_(token){
+  const sh=store_().sheet,rows=sh.getDataRange().getValues();
+  let r=null;
+  for(let i=1;i<rows.length;i++){
+    if(token&&String(rows[i][10]||'')===token){r=rows[i];break;}
+  }
+  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const page=(title,body)=>HtmlService.createHtmlOutput(
+    '<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"><title>'+esc(title)+'</title></head><body style="margin:0;background:#f3f6fb;font-family:Arial,Helvetica,sans-serif;color:#172b4d">'+body+'</body></html>'
+  ).setTitle(title);
+  const shellStart='<main style="box-sizing:border-box;width:calc(100% - 28px);max-width:560px;margin:28px auto;padding:26px 22px;background:#fff;border:1px solid #dce4ef;border-radius:18px;box-shadow:0 8px 28px rgba(16,40,74,.08)">';
+  const header='<div style="text-align:center;border-bottom:3px solid #0756a8;padding-bottom:17px;margin-bottom:20px"><div style="font-size:12px;font-weight:800;letter-spacing:1.4px;color:#0756a8">GREATER TOMORROW MODEL COLLEGE</div><h1 style="font-size:21px;line-height:1.25;margin:9px 0 0;color:#10284a">STAFF ID VERIFICATION</h1></div>';
+  if(!r)return page('GTMC Staff ID Verification',shellStart+header+'<div style="padding:16px;border-radius:10px;background:#fff1f0;color:#b42318;font-weight:800;text-align:center">INVALID QR CODE</div><p style="text-align:center;line-height:1.6">This verification code is not recognised. Please contact the school administration.</p></main>');
+  let design={};try{design=JSON.parse(r[11]||'{}')}catch(e){}
+  const today=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd');
+  const expiry=dateValue_(r[4]);
+  const assigned=String(r[1]||'').trim()!=='';
+  const expired=!!expiry&&expiry<today;
+  const status=!assigned?'NOT YET ASSIGNED':expired?'EXPIRED':'VALID';
+  const statusColor=!assigned?'#9a6700':expired?'#b42318':'#16803c';
+  const statusBg=!assigned?'#fff7df':expired?'#fff0ef':'#eaf7ef';
+  const dateText=v=>{
+    const value=dateValue_(v);
+    if(!value)return 'NOT PROVIDED';
+    const m=value.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    return m?m[3]+'/'+m[2]+'/'+m[1]:value;
+  };
+  const row=(label,value)=>'<div style="display:flex;gap:12px;justify-content:space-between;padding:13px 0;border-bottom:1px solid #edf1f6"><span style="font-size:12px;color:#64748b;font-weight:700;letter-spacing:.35px">'+label+'</span><strong style="font-size:14px;text-align:right;color:#10284a;overflow-wrap:anywhere">'+esc(value||'NOT PROVIDED')+'</strong></div>';
+  const staffId=String(r[0]||'');
+  const name=assigned?String(r[1]):'NOT YET ASSIGNED';
+  const designation=assigned?String(r[2]||'NOT PROVIDED'):'NOT YET ASSIGNED';
+  const phone=String(design.phone||'');
+  const details=row('STAFF ID',staffId)+row('FULL NAME',name)+row('DESIGNATION',designation)+(phone?row('PHONE NUMBER',phone):'')+row('DATE ISSUED',dateText(r[3]))+row('DATE EXPIRED',dateText(r[4]));
+  const note=!assigned?'This QR code has been reserved by Greater Tomorrow Model College but has not yet been assigned to a staff member.':expired?'This staff ID has passed its expiry date. It is no longer valid for identification.':'This staff record was issued through the Greater Tomorrow Model College ID Card system.';
+  const body=shellStart+header+
+    '<div style="text-align:center;margin:0 auto 18px;padding:12px 14px;border-radius:10px;background:'+statusBg+';color:'+statusColor+';font-size:17px;font-weight:900;letter-spacing:1px">'+status+'</div>'+
+    '<section>'+details+'</section>'+
+    '<p style="margin:20px 0 0;padding:14px;border-radius:10px;background:#f4f7fb;color:#475569;font-size:13px;line-height:1.6">'+esc(note)+'</p>'+
+    '<footer style="margin-top:22px;text-align:center;color:#94a3b8;font-size:11px">OFFICIAL STAFF ID VERIFICATION · GTMC</footer></main>';
+  return page('GTMC Staff ID Verification — '+status,body);
+}
 
 function applyDesign_(design){const sh=store_().sheet,rows=sh.getDataRange().getValues();for(let i=1;i<rows.length;i++){if(!rows[i][0])continue;let old={};try{old=JSON.parse(rows[i][11]||'{}')}catch(e){}const next=Object.assign({},old,design||{});sh.getRange(i+1,12).setValue(JSON.stringify(next));}return {ok:true,count:Math.max(0,rows.length-1)};}
 
