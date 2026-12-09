@@ -568,20 +568,19 @@ async function downloadOneRecord(id,format){
 async function downloadAllRecords(){
  const data=await apiCall({action:'list'});
  if(!data.records||!data.records.length)throw new Error('There are no saved staff records to download.');
- const prior=S,pages=[];
+ const prior=S,format=$('downloadAllFormat')?.value||'PDF',pages=[];
  try{
   for(let i=0;i<data.records.length;i++){
    const rdata=await apiCall({action:'get',id:data.records[i].id}),r=rdata.record;
    S=Object.assign({},prior,r.design&&typeof r.design==='object'?r.design:{},{recordId:r.id,name:r.name||'',des:r.designation||'',phone:r.phone||((r.design&&r.design.phone)||''),issued:r.dateIssued||'',expired:r.dateExpired||'',extra:r.extra||[],photo:r.photoData||'',verificationToken:r.verificationToken||''});
-   render();
-   pages.push(new Uint8Array(await (await raster(1,'image/jpeg')).arrayBuffer()));
-   pages.push(new Uint8Array(await (await raster(0,'image/jpeg')).arrayBuffer()));
-   apiStatus('Preparing staff PDF: '+(i+1)+' of '+data.records.length+' staff members...');
+   S.fmt=format;S.sides='Front + back';render();
+   if(format==='PDF'){pages.push(new Uint8Array(await(await raster(1,'image/jpeg')).arrayBuffer()));pages.push(new Uint8Array(await(await raster(0,'image/jpeg')).arrayBuffer()))}
+   else await dl();
+   apiStatus('Preparing '+format+' downloads: '+(i+1)+' of '+data.records.length+' staff members...');
+   await wait(500);
   }
-  const first=prior;
-  S=Object.assign({},first);
-  save(pdf(pages,pxW(),pxH(),S.ow*72/25.4,S.ow*CH/CW*72/25.4),'GTMC_All_Staff_ID_Cards.pdf');
-  apiStatus('Downloaded all '+data.records.length+' staff cards in one PDF (front and back pages).');
+  if(format==='PDF'){S=Object.assign({},prior);save(pdf(pages,pxW(),pxH(),S.ow*72/25.4,S.ow*CH/CW*72/25.4),'GTMC_All_Staff_ID_Cards.pdf');apiStatus('Downloaded all staff cards in one PDF.')}
+  else apiStatus('Started '+format+' downloads for all staff cards (front and back files).');
  }finally{S=prior;render()}
 }
 async function loadRecord(id){
