@@ -213,6 +213,16 @@ input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset
 .api-panel{border-top:1px solid #d5dbe8;margin-top:14px;padding-top:8px}
 .api-panel input{width:100%!important;margin:3px 0}
 .api-status{font-size:11px;color:#52677f;white-space:pre-wrap;margin:5px 0}
+
+.bulk-editor-head{background:#eef3ff;border:1px solid #cbd7f2;border-radius:9px;padding:10px;margin:12px 0}
+.bulk-person{border:1px solid #d5dbea;border-radius:8px;padding:8px;margin:8px 0;background:#fff}
+.bulk-person summary{font-weight:700;cursor:pointer;padding:4px}
+.bulk-fields{display:grid;grid-template-columns:1fr;gap:5px;padding:8px 0}
+.bulk-fields label{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+.bulk-fields input:not([type=file]),.bulk-fields textarea{width:100%;min-height:32px}
+.bulk-fields textarea{height:100px;font:12px monospace}
+.record-pick{display:inline-flex;align-items:center;gap:4px;margin-right:5px}
+.record-pick input{width:auto}
 .record-list{max-height:180px;overflow:auto}
 .record-row{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px;border-bottom:1px solid #e3e8f3;font-size:11px}
 .record-row button{font-size:10px;padding:4px 6px}
@@ -463,7 +473,7 @@ C.map(([h,t,a],i)=>`<div class="sec ${t}"><h2>${h}</h2>`+a.map(ctl).join('')+(i=
 `<div class="sec c"><h2>Files</h2><label>Replace logo<input type=file accept="image/*" id=lf></label><h2>Download / print</h2><button data-dl>Download file</button><button data-p="">Print both</button><button data-p=pf>Print front</button><button data-p=pb>Print back</button><p class=hint>File type, size and resolution are in the Settings tab.</p></div><div class="sec s"><h2>Card dates — apply to everyone</h2><p class=hint>These dates are printed on the front of every staff ID card.</p><label>Date issued<input id="sharedDateIssued" type="date" value="${esc(SHARED.dateIssued)}"></label><label>Date expired<input id="sharedDateExpired" type="date" value="${esc(SHARED.dateExpired)}"></label><h2>Official signature on card</h2><label>Signatory name<input id="signatoryName" type="text" placeholder="Principal&#39;s name" value="${esc(S.signatory||'')}"></label><label>Signatory designation<input id="signatoryTitle" type="text" value="${esc(S.signatoryTitle||'Principal')}"></label><label>Upload signature (PNG/JPG)<input id="signatureFile" type="file" accept="image/png,image/jpeg"></label><p class=hint>Upload the authorised signature image here. It will appear on the back of the card.</p><button id="saveSharedSettings">Save dates and signature settings</button><h2>Verification QR codes</h2><p class=hint>Generate and assign unique staff verification codes in the Dashboard tab. Each code remains linked to its staff record.</p><h2>Reset</h2><button class=g id=rs>Reset all settings</button></div>`;$('ui').dataset.tab=window.TAB||'c';
 $('ui').insertAdjacentHTML('beforeend',`<div class="sec d"><div class="api-panel"><h2>Admin Dashboard — Staff Records</h2><p class="hint">Sign in to save staff details and photographs to your private Google Sheet.</p>
 <p class="hint">Connected to the GTMC Google Apps Script backend.</p>
-<div id="recordBox"><h2>Load existing staff details</h2><p class="hint">Choose a staff member to load their name, designation and phone number. Add the passport photograph on the Card tab, then save the ID card.</p><label>Select staff name <select id="staffDirectorySelect"><option value="">Loading staff directory...</option></select></label><button class="g" id="loadStaffDirectory" type="button">Load selected staff</button><p class="hint">Generate QR codes before entering staff details, then assign each code when you are ready.</p><label>Number of QR codes to generate <input id="codeBatchCount" type="number" min="1" max="100" value="20"></label><button id="generateCodes">Generate unique QR codes</button><button class="g" id="newRecord">New person</button><button class="g" id="refreshRecords">Refresh records</button><button id="downloadAllRecords">Download all staff cards (PDF)</button><div id="recordList" class="record-list"></div></div></div>
+<div id="recordBox"><h2>Load existing staff details</h2><p class="hint">Choose a staff member to load their name, designation and phone number. Add the passport photograph on the Card tab, then save the ID card.</p><label>Select staff name <select id="staffDirectorySelect"><option value="">Loading staff directory...</option></select></label><button class="g" id="loadStaffDirectory" type="button">Load selected staff</button><p class="hint">Generate QR codes before entering staff details, then assign each code when you are ready.</p><label>Number of QR codes to generate <input id="codeBatchCount" type="number" min="1" max="100" value="20"></label><button id="generateCodes">Generate unique QR codes</button><button class="g" id="newRecord">New person</button><button class="g" id="refreshRecords">Refresh records</button><button id="downloadAllRecords">Download all staff cards (PDF)</button><div class="record-actions"><button class="g" id="selectAllRecords">Select all</button><button class="g" id="clearRecordSelection">Clear selection</button><button id="openBulkEditor">Bulk edit selected</button></div><div id="bulkEditor" hidden></div><div id="recordList" class="record-list"></div></div></div>
 <div id="apiStatus" class="api-status">Records are stored in your private Google Sheet and Drive folder after backend setup.</div></div></div>`);
 $('recordBox').hidden=false;renderSavedTemplates();}
 const rd=(f,cb)=>{const r=new FileReader;r.onload=()=>cb(r.result);r.readAsDataURL(f)};
@@ -542,7 +552,7 @@ async function loadDirectoryStaff(){
 
 async function refreshRecords(){
  const data=await apiCall({action:'list'});
- $('recordList').innerHTML=data.records.map(r=>{const verify=API_URL+'?action=verify&token='+encodeURIComponent(r.verificationToken||'');const qr='https://quickchart.io/qr?text='+encodeURIComponent(verify)+'&size=160&margin=1';return '<div class="record-row"><img class="record-qr" alt="QR code '+esc(r.id)+'" src="'+qr+'"><div class="record-info"><div class="record-code">'+esc(r.id)+'</div><div class="record-name">'+esc(r.name||'NOT YET ASSIGNED')+'</div><div class="hint">'+esc(r.designation||'Assign staff details later')+'</div><div class="record-actions"><button data-load="'+esc(r.id)+'">Assign / Edit</button><button class="g" data-download-record="'+esc(r.id)+'">Download PDF</button><button class="g" data-delete="'+esc(r.id)+'">Delete</button></div></div></div>'}).join('')||'<p class="hint">No saved records yet.</p>';
+ $('recordList').innerHTML=data.records.map(r=>{const verify=API_URL+'?action=verify&token='+encodeURIComponent(r.verificationToken||'');const qr='https://quickchart.io/qr?text='+encodeURIComponent(verify)+'&size=160&margin=1';return '<div class="record-row"><img class="record-qr" alt="QR code '+esc(r.id)+'" src="'+qr+'"><div class="record-info"><div class="record-code">'+esc(r.id)+'</div><div class="record-name">'+esc(r.name||'NOT YET ASSIGNED')+'</div><div class="hint">'+esc(r.designation||'Assign staff details later')+'</div><div class="record-actions"><label class="record-pick"><input class="record-select" type="checkbox" value="'+esc(r.id)+'"> Select</label><button data-load="'+esc(r.id)+'">Assign / Edit</button><button class="g" data-download-record="'+esc(r.id)+'">Download PDF</button><button class="g" data-delete="'+esc(r.id)+'">Delete</button></div></div></div>'}).join('')||'<p class="hint">No saved records yet.</p>';
  apiStatus(data.records.length+' saved staff record(s).');
 }
 async function renderSavedRecordForExport(id){
@@ -607,6 +617,11 @@ try{
 if(t.id==='generateCodes'){const count=Math.max(1,Math.min(100,parseInt($('codeBatchCount').value,10)||1));const d=await apiCall({action:'generateCodes',count});await refreshRecords();apiStatus(d.count+' unique QR code(s) generated. Open an unassigned code to add staff details.');return}
 if(t.id==='newRecord'){S.recordId='';S.name='';S.des='';S.issued=SHARED.dateIssued;S.expired=SHARED.dateExpired;S.extra=[];S.photo='';S.verificationToken='';buildUI();render();apiStatus('Ready for a new staff record. Shared issue and expiry dates have been applied.');return}
 if(t.id==='refreshRecords'){await refreshRecords();return}
+if(t.id==='selectAllRecords'){document.querySelectorAll('.record-select').forEach(x=>x.checked=true);return}
+if(t.id==='clearRecordSelection'){document.querySelectorAll('.record-select').forEach(x=>x.checked=false);return}
+if(t.id==='openBulkEditor'){await openBulkEditor();return}
+if(t.id==='saveBulkChanges'){await saveBulkChanges();return}
+if(t.id==='closeBulkEditor'){$('bulkEditor').hidden=true;return}
 if(t.id==='downloadAllRecords'){await downloadAllRecords();return}
 if(t.dataset.downloadRecord){await downloadOneRecord(t.dataset.downloadRecord);return}
 if(t.id==='loadStaffDirectory'){await loadDirectoryStaff();return}
@@ -660,6 +675,36 @@ const save=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectUR
 async function dl(){const sd=S.sides=='Front only'?[1]:S.sides=='Back only'?[0]:[1,0],nm=(S.name||'card').replace(/[^\w]+/g,'_');
 try{if(S.fmt=='PDF'){const bl=[];for(const f of sd)bl.push(new Uint8Array(await(await raster(f,'image/jpeg')).arrayBuffer()));save(pdf(bl,pxW(),pxH(),S.ow*72/25.4,S.ow*CH/CW*72/25.4),nm+'.pdf');return}
 for(const f of sd){const t=f?'front':'back';if(S.fmt=='SVG')save(new Blob([vec(f)],{type:'image/svg+xml'}),`${nm}_${t}.svg`);else{const j=S.fmt=='JPG';save(await raster(f,j?'image/jpeg':'image/png'),`${nm}_${t}.${j?'jpg':'png'}`)}await wait(400)}}catch(x){alert('Export failed: '+x.message+'. Try Chrome or Edge.')}}
+async function openBulkEditor(){
+ const ids=Array.from(document.querySelectorAll('.record-select:checked')).map(x=>x.value);
+ if(!ids.length)throw new Error('Select at least one staff member first.');
+ const records=[];
+ for(let i=0;i<ids.length;i++){const d=await apiCall({action:'get',id:ids[i]});records.push(d.record)}
+ $('bulkEditor').hidden=false;
+ $('bulkEditor').innerHTML='<div class="bulk-editor-head"><h2>Bulk edit staff details</h2><p class="hint">Edit every selected staff record below. You can update personal details, photographs, additional card fields and the complete card design.</p><label><input type="checkbox" id="bulkApplyCurrentDesign"> Apply the current card design to every selected staff member</label></div>'+records.map((r,i)=>'<details class="bulk-person" open><summary>'+esc(r.name||r.id)+' · '+esc(r.id)+'</summary><div class="bulk-fields"><label>Full name<input data-bulk="name" value="'+esc(r.name||'')+'"></label><label>Designation<input data-bulk="designation" value="'+esc(r.designation||'')+'"></label><label>Phone number<input data-bulk="phone" value="'+esc(r.phone||'')+'"></label><label>Date issued<input data-bulk="dateIssued" value="'+esc(r.dateIssued||'')+'"></label><label>Date expired<input data-bulk="dateExpired" value="'+esc(r.dateExpired||'')+'"></label><label>Replace photograph<input data-bulk-photo type="file" accept="image/*"></label><label>Additional fields (JSON)<textarea data-bulk="extra">'+esc(JSON.stringify(r.extra||[],null,2))+'</textarea></label><label>Complete card design/settings (JSON)<textarea data-bulk="design">'+esc(JSON.stringify(r.design||{},null,2))+'</textarea></label><input type="hidden" data-bulk-id value="'+esc(r.id)+'"><input type="hidden" data-bulk-photo-current value="'+esc(r.photoData||'')+'"></div></details>').join('')+'<div class="record-actions"><button id="saveBulkChanges">Save all selected changes</button><button class="g" id="closeBulkEditor">Close</button></div>';
+ $('bulkEditor').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function saveBulkChanges(){
+ const people=Array.from($('bulkEditor').querySelectorAll('.bulk-person'));
+ if(!people.length)throw new Error('Open the bulk editor and select staff records first.');
+ for(let i=0;i<people.length;i++){
+  const p=people[i],get=k=>p.querySelector('[data-bulk="'+k+'"]').value;
+  let extra,design;
+  try{extra=JSON.parse(get('extra')||'[]');if(!Array.isArray(extra))throw new Error('Additional fields must be a JSON array.');}catch(e){throw new Error('Invalid additional fields for '+p.querySelector('[data-bulk-id]').value+': '+e.message)}
+  try{design=JSON.parse(get('design')||'{}');if(!design||Array.isArray(design)||typeof design!=='object')throw new Error('Design must be a JSON object.');}catch(e){throw new Error('Invalid design settings for '+p.querySelector('[data-bulk-id]').value+': '+e.message)}
+  if($('bulkApplyCurrentDesign')?.checked){design=Object.assign({},designSnapshot())}
+  let photoData=p.querySelector('[data-bulk-photo-current]').value;
+  const file=p.querySelector('[data-bulk-photo]').files[0];
+  if(file){if(file.size>5*1024*1024)throw new Error('A photograph is larger than 5 MB.');photoData=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(file)})}
+  const record={id:p.querySelector('[data-bulk-id]').value,name:get('name'),designation:get('designation'),phone:get('phone'),dateIssued:get('dateIssued'),dateExpired:get('dateExpired'),extra,photoData,design};
+  await apiCall({action:'save',record});
+  apiStatus('Saving bulk edits: '+(i+1)+' of '+people.length+' staff records...');
+ }
+ $('bulkEditor').hidden=true;$('bulkEditor').innerHTML='';
+ await refreshRecords();
+ apiStatus('Successfully saved changes to '+people.length+' staff record(s).');
+}
+
 buildUI();render();
 (async()=>{try{const cfg=await apiCall({action:'getSettings'});S.signature=cfg.signatureData||'';S.signatory=cfg.signatory||'';S.signatoryTitle=cfg.signatoryTitle||'Principal';SHARED.dateIssued=cfg.dateIssued||'';SHARED.dateExpired=cfg.dateExpired||'';SAVED_TEMPLATES=cfg.savedTemplates||[];if(!S.recordId){S.issued=SHARED.dateIssued;S.expired=SHARED.dateExpired}buildUI();render();await refreshRecords()}catch(e){apiStatus('Backend connection error: '+e.message)}})()
 </script></body></html>
