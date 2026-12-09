@@ -457,7 +457,7 @@ const TEMPLATES=[
 ];
 function applyTemplate(id){const t=TEMPLATES.find(x=>x.id===id);if(!t)return;S.template=id;Object.assign(S,t.values)}
 function applySavedTemplate(id){const t=SAVED_TEMPLATES.find(x=>x.id===id);if(!t)return;Object.assign(S,JSON.parse(JSON.stringify(t.design)));buildUI();render();apiStatus('Loaded template: '+t.name)}
-function normalizePhone(value){let p=String(value??'').trim();const digits=p.replace(/\D/g,'');if(digits.length===10&&!p.startsWith('+'))return '0'+digits;return p;}
+function normalizePhone(value){let p=String(value??'').trim();if(!p)return '';const hasPlus=p.startsWith('+');const digits=p.replace(/\D/g,'');if(hasPlus)return '+'+digits;if(digits.length===10)return '0'+digits;if(digits.length===11&&digits.startsWith('0'))return digits;return p;}
 function designSnapshot(){const keys=['template','layout','classicStyle','headerHeight','headerAlign','headerNameSize','headerSubSize','phone','n1','n2','loc','motto','ft1','ft2','ret','sigc','nh','nt','navy','royal','red','tx','hf','shape','hl','wm','wmo','sm','ssg','snt','extra','qrFrontX','qrFrontY','qrBackX','qrBackY','qrSizeMm'];const o={};keys.forEach(k=>o[k]=S[k]);return o}
 function renderSavedTemplates(){const el=$('savedTemplateList');if(!el)return;el.innerHTML=SAVED_TEMPLATES.map(t=>'<div class="record-row"><span>'+esc(t.name)+'</span><span><button data-apply-saved="'+esc(t.id)+'">Load</button><button class="g" data-delete-template="'+esc(t.id)+'">Delete</button></span></div>').join('')||'<p class="hint">No custom templates saved yet.</p>'}
 const C=[['Staff details','c',[['t','name','Name'],['t','des','Designation'],['t','phone','Phone Number']]],
@@ -600,7 +600,7 @@ async function downloadAllRecords(){
  try{
   for(let i=0;i<data.records.length;i++){
    const rdata=await apiCall({action:'get',id:data.records[i].id}),r=rdata.record;
-   S=Object.assign({},prior,r.design&&typeof r.design==='object'?r.design:{},{recordId:r.id,name:r.name||'',des:r.designation||'',phone:r.phone||((r.design&&r.design.phone)||''),issued:r.dateIssued||'',expired:r.dateExpired||'',extra:r.extra||[],photo:r.photoData||'',verificationToken:r.verificationToken||''});
+   S=Object.assign({},prior,r.design&&typeof r.design==='object'?r.design:{},{recordId:r.id,name:r.name||'',des:r.designation||'',phone:normalizePhone(r.phone||((r.design&&r.design.phone)||'')),issued:r.dateIssued||'',expired:r.dateExpired||'',extra:r.extra||[],photo:r.photoData||'',verificationToken:r.verificationToken||''});
    S.fmt=format;S.sides='Front + back';render();
    if(format==='PDF'){pages.push(new Uint8Array(await(await raster(1,'image/jpeg')).arrayBuffer()));pages.push(new Uint8Array(await(await raster(0,'image/jpeg')).arrayBuffer()))}
    else await dl();
@@ -613,7 +613,7 @@ async function downloadAllRecords(){
 }
 async function loadRecord(id){
  const data=await apiCall({action:'get',id}),r=data.record;
- if(r.design&&typeof r.design==='object')Object.assign(S,r.design);Object.assign(S,{recordId:r.id,name:r.name,des:r.designation,phone:r.phone||((r.design&&r.design.phone)||''),issued:r.dateIssued||'',expired:r.dateExpired||'',extra:r.extra||[],photo:r.photoData||'',verificationToken:r.verificationToken||''});
+ if(r.design&&typeof r.design==='object')Object.assign(S,r.design);Object.assign(S,{recordId:r.id,name:r.name,des:r.designation,phone:normalizePhone(r.phone||((r.design&&r.design.phone)||'')),issued:r.dateIssued||'',expired:r.dateExpired||'',extra:r.extra||[],photo:r.photoData||'',verificationToken:r.verificationToken||''});
  window.TAB='c';buildUI();const saveBtn=$('saveRecord');if(saveBtn)saveBtn.textContent='Save changes to existing staff record';render();apiStatus('Editing '+r.name+'. Make your changes, then click Save changes to update this record.');
 }
 let activeDrag=null;
