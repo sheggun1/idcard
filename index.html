@@ -477,7 +477,8 @@ $('ui').insertAdjacentHTML('beforeend',`<div class="sec d"><div class="api-panel
 <div id="apiStatus" class="api-status">Records are stored in your private Google Sheet and Drive folder after backend setup.</div></div></div>`);
 $('recordBox').hidden=false;renderSavedTemplates();}
 const rd=(f,cb)=>{const r=new FileReader;r.onload=()=>cb(r.result);r.readAsDataURL(f)};
-let QR_EXPORT_DATA='';\nfunction card(front){const hd=S.hl?(front?28.5:25):(front?17:14),dd=front?15:12;
+let QR_EXPORT_DATA='';
+function card(front){const hd=S.hl?(front?28.5:25):(front?17:14),dd=front?15:12;
 const head=`<div class=hd style="height:${hd}mm">${S.hl?`<div class=disc style="width:${dd}mm;height:${dd}mm"><img src="${S.logo}"></div>`:''}<div class=sn>${esc(S.n1)}\n${esc(S.n2)}</div><div class=sub>${esc(S.loc)}${S.sm&&S.motto?'  |  '+esc(S.motto):''}</div></div>`;
 const wm=S.wm?`<img class=wm src="${S.logo}" style="top:${hd}mm;opacity:${S.wmo/100}">`:'';
 let b;
