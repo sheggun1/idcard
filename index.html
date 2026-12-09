@@ -411,6 +411,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid #8db4f2;outline-offset
 .card .hd,.card .bd,.card .ft{position:relative;z-index:1}
 .card .bd{background:transparent!important}
 .card .fg{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:1mm!important;width:100%!important;align-items:stretch!important}
+/* Keep both date boxes clear of the QR code on the lower-right. */
+.card .bd .fg{width:64%!important;max-width:64%!important;align-self:flex-start!important;margin-right:auto!important;}
 .card .fg>div{min-width:0!important;text-align:center!important;padding:1mm .5mm!important;border:0.25mm solid #d5ddeb!important;border-radius:1mm!important;background:#ffffffd9!important}
 .card .fg small{font-size:4.3pt!important;letter-spacing:.08em!important;white-space:nowrap!important}
 .card .fg b{display:block!important;font-size:6.2pt!important;white-space:nowrap!important}
