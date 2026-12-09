@@ -609,18 +609,30 @@ async function downloadAllRecords(){
  const data=await apiCall({action:'list'});
  if(!data.records||!data.records.length)throw new Error('There are no saved staff records to download.');
  const prior=S,format=$('downloadAllFormat')?.value||'PDF',pages=[];
+ // Use the QR size currently selected in the editor for every card in this batch.
+ // QR dimensions are defined in millimetres so they remain consistent on print.
+ const commonQrSize=Math.max(3,Math.min(15,Number(prior.qrSizeMm)||6));
  try{
   for(let i=0;i<data.records.length;i++){
    const rdata=await apiCall({action:'get',id:data.records[i].id}),r=rdata.record;
    S=Object.assign({},prior,r.design&&typeof r.design==='object'?r.design:{},{recordId:r.id,name:r.name||'',des:r.designation||'',phone:normalizePhone(r.phone||((r.design&&r.design.phone)||'')),issued:r.dateIssued||'',expired:r.dateExpired||'',extra:r.extra||[],photo:r.photoData||'',verificationToken:r.verificationToken||''});
-   S.fmt=format;S.sides='Front + back';render();
-   if(format==='PDF'){pages.push(new Uint8Array(await(await raster(1,'image/jpeg')).arrayBuffer()));pages.push(new Uint8Array(await(await raster(0,'image/jpeg')).arrayBuffer()))}
-   else await dl();
-   apiStatus('Preparing '+format+' downloads: '+(i+1)+' of '+data.records.length+' staff members...');
+   S.qrSizeMm=commonQrSize;
+   S.fmt=format;S.sides='Front only';render();
+   if(format==='PDF'){
+    pages.push(new Uint8Array(await(await raster(1,'image/jpeg')).arrayBuffer()));
+   }else{
+    await dl();
+   }
+   apiStatus('Preparing '+format+' front-only downloads: '+(i+1)+' of '+data.records.length+' staff members...');
    await wait(500);
   }
-  if(format==='PDF'){S=Object.assign({},prior);save(pdf(pages,pxW(),pxH(),S.ow*72/25.4,S.ow*CH/CW*72/25.4),'GTMC_All_Staff_ID_Cards.pdf');apiStatus('Downloaded all staff cards in one PDF.')}
-  else apiStatus('Started '+format+' downloads for all staff cards (front and back files).');
+  if(format==='PDF'){
+   S=Object.assign({},prior);
+   save(pdf(pages,pxW(),pxH(),S.ow*72/25.4,S.ow*CH/CW*72/25.4),'GTMC_All_Staff_ID_Cards_Front_Only.pdf');
+   apiStatus('Downloaded all staff FRONT sides only in one PDF. QR size is consistent across the batch.');
+  }else{
+   apiStatus('Started '+format+' FRONT-only downloads for all staff cards. QR size is consistent across the batch.');
+  }
  }finally{S=prior;render()}
 }
 async function loadRecord(id){
